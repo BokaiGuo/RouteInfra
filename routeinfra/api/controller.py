@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 
 from routeinfra.contracts import route_request_from_dict
 from routeinfra.control import ControllerService
+from routeinfra.plugins import DeviceSnapshot
 from routeinfra.routing.planner import NoFeasiblePlan, RoutingCandidate
 
 
@@ -26,11 +27,21 @@ def create_controller_app(service: ControllerService) -> FastAPI:
             str(payload["node_id"]),
             str(payload["endpoint"]),
             free_memory_bytes=payload.get("free_memory_bytes"),
+            device_snapshot=(
+                DeviceSnapshot.from_dict(payload["device_snapshot"])
+                if isinstance(payload.get("device_snapshot"), dict)
+                else None
+            ),
+            plugin_candidates=tuple(payload.get("plugins") or ()),
         )
         return {
             "node_id": record.node_id,
             "endpoint": record.endpoint,
             "last_heartbeat": record.last_heartbeat.isoformat(),
+            "device_fingerprint": (
+                record.device_snapshot.fingerprint if record.device_snapshot else None
+            ),
+            "plugin_count": len(record.plugin_candidates),
         }
 
     @app.post("/v1/candidates")

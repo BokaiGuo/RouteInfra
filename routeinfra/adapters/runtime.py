@@ -11,8 +11,8 @@ import time
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import Callable, Optional, Sequence
-from urllib.error import URLError
+from typing import Callable, Mapping, Optional, Sequence
+from urllib.error import HTTPError, URLError
 from urllib.request import ProxyHandler, Request, build_opener
 
 from routeinfra.contracts import ExecutionProfile, FailureCode, ModelVariant
@@ -101,6 +101,17 @@ class CommandRuntimeAdapter:
 CommandFactory = Callable[[ModelVariant, ExecutionProfile, str, int], Sequence[str]]
 
 
+def _runtime_environment(profile: ExecutionProfile) -> dict[str, str]:
+    """Build a child-only environment from the selected execution profile."""
+    environment = dict(os.environ)
+    configured = profile.options.get("environment")
+    if isinstance(configured, Mapping):
+        environment.update({str(key): str(value) for key, value in configured.items()})
+    if profile.engine == "vllm" and profile.options.get("attention_backend"):
+        environment["VLLM_ATTENTION_BACKEND"] = str(profile.options["attention_backend"])
+    return environment
+
+
 class ManagedRuntimeAdapter(CommandRuntimeAdapter):
     """Lifecycle manager for one external OpenAI-compatible runtime process."""
 
@@ -149,6 +160,7 @@ class ManagedRuntimeAdapter(CommandRuntimeAdapter):
             stderr=subprocess.STDOUT,
             text=True,
             start_new_session=True,
+            env=_runtime_environment(profile),
         )
         self.endpoint = f"http://{host}:{port}"
 
@@ -185,8 +197,36 @@ class ManagedRuntimeAdapter(CommandRuntimeAdapter):
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        with build_opener(ProxyHandler({})).open(request, timeout=self.timeout_s) as response:
-            result = json.loads(response.read().decode("utf-8"))
+        try:
+            with build_opener(ProxyHandler({})).open(request, timeout=self.timeout_s) as response:
+                result = json.loads(response.read().decode("utf-8"))
+        except HTTPError as exc:
+            detail = ""
+            try:
+                detail = exc.read().decode("utf-8", errors="replace")
+            except OSError:
+                pass
+            # Base-model tokenizers, such as GPT2, may have no chat template.
+            # Retry the equivalent OpenAI completion request only for that
+            # explicit protocol error; unrelated HTTP failures stay visible.
+            if "chat template" not in detail.lower():
+                raise
+            completion_payload = {
+                "model": model_name,
+                "prompt": prompt,
+                "max_tokens": 2,
+                "temperature": 0,
+            }
+            completion_request = Request(
+                f"{self.endpoint}/v1/completions",
+                data=json.dumps(completion_payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with build_opener(ProxyHandler({})).open(
+                completion_request, timeout=self.timeout_s
+            ) as response:
+                result = json.loads(response.read().decode("utf-8"))
         if not isinstance(result, dict) or not result.get("choices"):
             raise RuntimeError(f"{self.name} returned no generated choices")
         return result
@@ -224,7 +264,7 @@ class ManagedRuntimeAdapter(CommandRuntimeAdapter):
 
 def _vllm_command(model: ModelVariant, profile: ExecutionProfile, host: str, port: int) -> Sequence[str]:
     options = profile.options
-    return [
+    command = [
         "vllm",
         "serve",
         str(options.get("model_path") or model.model_id),
@@ -237,11 +277,32 @@ def _vllm_command(model: ModelVariant, profile: ExecutionProfile, host: str, por
         "--dtype",
         model.dtype,
     ]
+    if options.get("gpu_memory_utilization") is not None:
+        command.extend(["--gpu-memory-utilization", str(options["gpu_memory_utilization"])])
+    if options.get("max_model_len") is not None:
+        command.extend(["--max-model-len", str(options["max_model_len"])])
+    if options.get("tensor_parallel_size") is not None:
+        command.extend(["--tensor-parallel-size", str(options["tensor_parallel_size"])])
+    if options.get("pipeline_parallel_size") is not None:
+        command.extend(["--pipeline-parallel-size", str(options["pipeline_parallel_size"])])
+    if options.get("swap_space") is not None:
+        command.extend(["--swap-space", str(options["swap_space"])])
+    if options.get("cpu_offload_gb") is not None:
+        command.extend(["--cpu-offload-gb", str(options["cpu_offload_gb"])])
+    if options.get("quantization"):
+        command.extend(["--quantization", str(options["quantization"])])
+    if options.get("trust_remote_code"):
+        command.append("--trust-remote-code")
+    if options.get("enforce_eager"):
+        command.append("--enforce-eager")
+    if options.get("enable_prefix_caching") is False:
+        command.append("--no-enable-prefix-caching")
+    return command
 
 
 def _sglang_command(model: ModelVariant, profile: ExecutionProfile, host: str, port: int) -> Sequence[str]:
     options = profile.options
-    return [
+    command = [
         sys.executable,
         "-m",
         "sglang.launch_server",
@@ -256,6 +317,19 @@ def _sglang_command(model: ModelVariant, profile: ExecutionProfile, host: str, p
         "--dtype",
         model.dtype,
     ]
+    if options.get("gpu_memory_utilization") is not None:
+        command.extend(["--mem-fraction-static", str(options["gpu_memory_utilization"])])
+    if options.get("max_model_len") is not None:
+        command.extend(["--context-length", str(options["max_model_len"])])
+    if options.get("tensor_parallel_size") is not None:
+        command.extend(["--tp-size", str(options["tensor_parallel_size"])])
+    if options.get("pipeline_parallel_size") is not None:
+        command.extend(["--pp-size", str(options["pipeline_parallel_size"])])
+    if options.get("trust_remote_code"):
+        command.append("--trust-remote-code")
+    if options.get("enforce_eager"):
+        command.append("--disable-cuda-graph")
+    return command
 
 
 def _trtllm_command(model: ModelVariant, profile: ExecutionProfile, host: str, port: int) -> Sequence[str]:

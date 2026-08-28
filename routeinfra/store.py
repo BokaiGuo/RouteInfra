@@ -18,6 +18,7 @@ from routeinfra.contracts import (
     ModelVariant,
     QualityReceipt,
     RouteReceipt,
+    execution_profile_from_dict,
 )
 
 
@@ -32,9 +33,7 @@ def _model_from_dict(payload: dict) -> ModelVariant:
 
 
 def _profile_from_dict(payload: dict) -> ExecutionProfile:
-    payload = dict(payload)
-    payload["operator_set"] = tuple(payload.get("operator_set") or ())
-    return ExecutionProfile(**payload)
+    return execution_profile_from_dict(payload)
 
 
 def _capability_from_dict(payload: dict) -> CapabilityReceipt:

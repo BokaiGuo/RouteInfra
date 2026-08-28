@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from routeinfra.contracts import CapabilityState, ExecutionProfile, FailureCode, ModelVariant
-from routeinfra.evidence import CapabilityVerifier
+from routeinfra.evidence import CapabilityVerifier, classify_execution_failure
 
 
 NOW = datetime(2026, 8, 27, tzinfo=timezone.utc)
@@ -71,3 +71,9 @@ def test_capability_verifier_records_abi_failure_without_raising() -> None:
     assert receipt.state is CapabilityState.UNAVAILABLE
     assert receipt.failure_code is FailureCode.RUNTIME_ABI_MISMATCH
     assert receipt.checks == {"load": False, "generate": False}
+
+
+def test_execution_failure_classifies_unsupported_operator() -> None:
+    assert classify_execution_failure(
+        NotImplementedError("NYI: embedding dimension must be at least 16; got head dimension 8")
+    ) is FailureCode.OPERATOR_UNSUPPORTED

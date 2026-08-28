@@ -1,0 +1,33 @@
+name: Bug report
+description: Report a reproducible RouteInfra problem
+title: "[bug] "
+labels: [bug]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What happened and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Commands, minimal config, and a redacted receipt or failure code.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: RouteInfra, Python, driver, runtime, plugin, and device versions.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed prompts, credentials, private endpoints, and model weights.
+          required: true

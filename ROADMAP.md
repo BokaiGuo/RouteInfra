@@ -11,6 +11,10 @@ Status labels are evidence states, not project-management estimates.
 - Signed Controller plans, direct SDK-to-Agent path, cold-load single-flight and LRU eviction.
 - Exact same-engine KV compatibility and experimental model-bound conversion protocol.
 - Preserved FusionInfer KV/scheduler/benchmark research path.
+- Layered plugin registry, device snapshots, composition compiler, and
+  composition-bound routing receipts.
+- Bilingual open-source maintenance surface, compatibility matrix, security
+  policy, contributor templates, release checklist, and nightly discovery workflow.
 
 ## Required Before 0.1 Beta
 
@@ -20,6 +24,8 @@ Status labels are evidence states, not project-management estimates.
 - Add PostgreSQL/Redis integration tests and Controller restart recovery.
 - Validate Helm on a Kubernetes GPU cluster and implement CRD reconciliation.
 - Add cancellation propagation for external streaming requests.
+- Implement real vLLM/SGLang + LMCache/FlexKV/Mooncake lifecycle adapters and
+  publish one receipt per exact composition.
 
 ## Required Before Production Claims
 

@@ -52,6 +52,7 @@ class FailureCode(str, Enum):
     RUNTIME_NOT_INSTALLED = "runtime_not_installed"
     RUNTIME_UNHEALTHY = "runtime_unhealthy"
     RUNTIME_ABI_MISMATCH = "runtime_abi_mismatch"
+    OPERATOR_UNSUPPORTED = "operator_unsupported"
     CAPABILITY_UNVERIFIED = "capability_unverified"
     CAPABILITY_EXPIRED = "capability_expired"
     QUALITY_UNVERIFIED = "quality_unverified"
@@ -62,6 +63,12 @@ class FailureCode(str, Enum):
     NODE_UNAVAILABLE = "node_unavailable"
     KV_LAYOUT_INCOMPATIBLE = "kv_layout_incompatible"
     INTERNAL_ERROR = "internal_error"
+    DEPENDENCY_MISSING = "dependency_missing"
+    DRIVER_INCOMPATIBLE = "driver_incompatible"
+    DEVICE_UNSUPPORTED = "device_unsupported"
+    PROTOCOL_INCOMPATIBLE = "protocol_incompatible"
+    PLUGIN_NOT_FOUND = "plugin_not_found"
+    COMPOSITION_UNVERIFIED = "composition_unverified"
 
 
 @dataclass(frozen=True)
@@ -192,7 +199,10 @@ class ExecutionProfile:
     operator_set: tuple[str, ...] = ()
     cache_policy: Optional[str] = None
     scheduler_policy: Optional[str] = None
+    kv_layout_fingerprint: Optional[str] = None
     options: Mapping[str, Any] = field(default_factory=dict)
+    composition_id: Optional[str] = None
+    component_bindings: tuple[Mapping[str, Any], ...] = ()
 
     def __post_init__(self) -> None:
         if not all((self.profile_id, self.engine, self.backend, self.device_kind)):
@@ -349,6 +359,9 @@ class RouteReceipt:
     failure_code: Optional[FailureCode] = None
     shadow_plan: Optional[Mapping[str, Any]] = None
     observed: Mapping[str, Any] = field(default_factory=dict)
+    device_snapshot: Mapping[str, Any] = field(default_factory=dict)
+    plugin_candidates: Sequence[Mapping[str, Any]] = field(default_factory=tuple)
+    composition_candidates: Sequence[Mapping[str, Any]] = field(default_factory=tuple)
 
     def to_dict(self) -> dict[str, Any]:
         return _jsonable(asdict(self))
@@ -363,6 +376,7 @@ def model_variant_from_dict(payload: Mapping[str, Any]) -> ModelVariant:
 def execution_profile_from_dict(payload: Mapping[str, Any]) -> ExecutionProfile:
     values = dict(payload)
     values["operator_set"] = tuple(values.get("operator_set") or ())
+    values["component_bindings"] = tuple(dict(item) for item in values.get("component_bindings") or ())
     return ExecutionProfile(**values)
 
 

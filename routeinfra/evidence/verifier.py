@@ -17,6 +17,9 @@ from routeinfra.contracts import (
 
 
 def classify_execution_failure(error: Exception) -> FailureCode:
+    explicit_code = getattr(error, "failure_code", None)
+    if isinstance(explicit_code, FailureCode):
+        return explicit_code
     text = f"{type(error).__name__}: {error}".lower()
     if any(marker in text for marker in ("undefined symbol", "abi", "incompatible", "failed to load")):
         return FailureCode.RUNTIME_ABI_MISMATCH
@@ -24,6 +27,17 @@ def classify_execution_failure(error: Exception) -> FailureCode:
         return FailureCode.INSUFFICIENT_MEMORY
     if any(marker in text for marker in ("no such file", "not found", "modulenotfounderror")):
         return FailureCode.RUNTIME_NOT_INSTALLED
+    if any(
+        marker in text
+        for marker in (
+            "notimplementederror",
+            "nyi:",
+            "unsupported backend",
+            "unsupported head",
+            "head dimension",
+        )
+    ):
+        return FailureCode.OPERATOR_UNSUPPORTED
     return FailureCode.RUNTIME_UNHEALTHY
 
 

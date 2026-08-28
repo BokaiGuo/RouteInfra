@@ -49,6 +49,36 @@ from routeinfra.contracts import (
 from routeinfra.control import ControllerService, PlanSigner, PlanVerificationError
 from routeinfra.sdk import RouteInfraClient
 from routeinfra.ir import RouteCompiler, RouteIRExecutor
+from routeinfra.composition import (
+    CompiledComposition,
+    CompositionCompiler,
+    PluginCandidate,
+    discover_plugin_candidates,
+)
+from routeinfra.plugins import (
+    BuiltinPlugin,
+    ComponentBinding,
+    ComponentRole,
+    ComponentRoutePolicy,
+    CompositionReceipt,
+    DeviceCapabilityReceipt,
+    DeviceSnapshot,
+    ExecutionComposition,
+    PluginProbe,
+    PluginProbeResult,
+    PluginLifecycleError,
+    PluginCapabilityVerifier,
+    OfficialConnectorPlugin,
+    flexkv_connector_factory,
+    flexkv_connector_plugin,
+    PluginRegistry,
+    PluginState,
+    RouteInfraPlugin,
+    RoutePluginManifest,
+    builtin_plugin_registry,
+    discover_device_capability,
+    discover_device_snapshot,
+)
 
 
 def _is_missing_serve_dependency(exc: ModuleNotFoundError) -> bool:
@@ -132,4 +162,30 @@ __all__ = [
     "RouteInfraClient",
     "RouteCompiler",
     "RouteIRExecutor",
+    "CompiledComposition",
+    "CompositionCompiler",
+    "PluginCandidate",
+    "discover_plugin_candidates",
+    "BuiltinPlugin",
+    "ComponentBinding",
+    "ComponentRole",
+    "ComponentRoutePolicy",
+    "CompositionReceipt",
+    "DeviceCapabilityReceipt",
+    "DeviceSnapshot",
+    "ExecutionComposition",
+    "PluginProbe",
+    "PluginProbeResult",
+    "PluginLifecycleError",
+    "PluginCapabilityVerifier",
+    "OfficialConnectorPlugin",
+    "flexkv_connector_factory",
+    "flexkv_connector_plugin",
+    "PluginRegistry",
+    "PluginState",
+    "RouteInfraPlugin",
+    "RoutePluginManifest",
+    "builtin_plugin_registry",
+    "discover_device_capability",
+    "discover_device_snapshot",
 ] + _optional_serve_exports

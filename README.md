@@ -13,7 +13,7 @@ RouteInfra 是一个开源、自托管的常驻式 LLM 执行控制平面：根�
 
 </div>
 
-![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg) ![Tests](https://img.shields.io/badge/tests-137%20passed-brightgreen.svg) ![Status](https://img.shields.io/badge/status-0.1%20foundation-orange.svg)
+![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg) ![Status](https://img.shields.io/badge/status-0.1%20foundation-orange.svg)
 
 > [!WARNING]
 > RouteInfra is an active 0.1 foundation release. Released-checkpoint parity, real external-engine matrices, PostgreSQL/Redis recovery, and GPU Kubernetes validation are still beta gates.
@@ -46,6 +46,25 @@ request
 RouteInfra is inspired by [RouteLLM](https://github.com/lm-sys/RouteLLM)'s candidate generation, quality prediction and threshold calibration. It extends the routed object from “which model?” to “which verified infrastructure execution plan?”.
 
 RouteInfra is intentionally distinct from [runInfra](https://runinfra.ai/): its primary object is an open-source, self-hosted, continuously running node-and-request control plane with live state, signed plans, fail-closed receipts, RouteIR and cross-layer KV semantics—not merely a benchmark or deployment workflow.
+
+### Composable open-source integrations / 可组合开源组件
+
+RouteInfra discovers installed components through manifests and Python entry
+points, then compiles only protocol-compatible compositions for the current
+device. The first integration boundary is deliberately truthful:
+
+| Layer / 层 | Components / 组件 |
+| --- | --- |
+| Engine + scheduler | FusionInfer, vLLM, SGLang |
+| KV store | FusionInfer KV, LMCache, FlexKV, Mooncake Store |
+| KV transport | Mooncake Transfer Engine, RDMA/TCP/NIXL where verified |
+| Kernel / compiler | Torch, Inductor, Triton, CUDA/HIP native kernels |
+| Device backend | CUDA, ROCm, Ascend, CPU |
+
+Importing a package is only discovery. A composition becomes `verified` only
+after real model load/generation and an independent receipt bound to model,
+layout, runtime, driver, topology, and device. See the [plugin protocol](docs/PLUGIN_PROTOCOL.md)
+and [compatibility matrix](docs/COMPATIBILITY_MATRIX.md).
 
 ## Architecture / 架构
 
@@ -173,11 +192,11 @@ The original FusionInfer direction remains under `routeinfra.fusion_infer`: cont
 | Contracts, receipts, SQLite, Evidence Router | Verified by tests / 测试验证 |
 | FusionInfer KV/scheduler/benchmark | Preserved and tested / 保留并通过测试 |
 | RouteIR generic FX/export execution | Verified on synthetic graphs / synthetic 图已验证 |
-| Ollama, vLLM, SGLang adapters | Lifecycle implemented; model receipts pending / 生命周期已实现，真实模型 receipt 待补 |
+| Ollama, vLLM, SGLang adapters | Lifecycle implemented; exact model receipts pending / 生命周期已实现，精确模型 receipt 待补 |
 | TensorRT-LLM | Current host unavailable due ABI mismatch / 当前设备因 ABI 不兼容不可用 |
 | PostgreSQL, Redis, Kubernetes | Surfaces implemented; live validation pending / 接口已实现，实机验证待补 |
 
-The local suite passes with `137 passed`; this is a regression signal, not a production-readiness claim. See [Implementation Status](docs/IMPLEMENTATION_STATUS.md), [Architecture](ARCHITECTURE.md), [Roadmap](ROADMAP.md), and [Evidence Contract](docs/EVIDENCE_CONTRACT.md).
+The local suite count is reported in [Implementation Status](docs/IMPLEMENTATION_STATUS.md); it is a regression signal, not a production-readiness claim. See [Implementation Status](docs/IMPLEMENTATION_STATUS.md), [Architecture](ARCHITECTURE.md), [Roadmap](ROADMAP.md), and [Evidence Contract](docs/EVIDENCE_CONTRACT.md).
 
 ## Repository map / 仓库结构
 

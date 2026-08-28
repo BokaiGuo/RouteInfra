@@ -16,6 +16,7 @@ from routeinfra.contracts import (
     utc_now,
 )
 from routeinfra.control import ControllerService, PlanSigner
+from routeinfra.plugins import DeviceSnapshot
 from routeinfra.routing.planner import RoutingCandidate
 from routeinfra.store import SQLiteStateStore
 
@@ -153,3 +154,30 @@ def test_agent_http_verifies_plan_before_invoking_runtime() -> None:
 
     assert response.status_code == 200
     assert response.json()["choices"][0]["message"]["content"] == "hello"
+
+
+def test_controller_heartbeat_refreshes_device_fact_for_candidates(tmp_path) -> None:
+    now = utc_now()
+    service = ControllerService(
+        store=SQLiteStateStore(tmp_path / "heartbeat.db"),
+        signer=PlanSigner(b"s" * 32),
+    )
+    service.publish_candidate(_candidate(now))
+    snapshot = DeviceSnapshot(
+        device_id="cpu-0",
+        vendor="generic",
+        device_family="cpu",
+        device_kind="cpu",
+        runtime_version="python-refresh",
+    )
+
+    service.heartbeat(
+        "node-a",
+        "http://node-a:8081",
+        free_memory_bytes=32,
+        device_snapshot=snapshot,
+    )
+
+    refreshed = service.candidates(now)[0]
+    assert refreshed.device_snapshot == snapshot
+    assert refreshed.free_memory_bytes == 32

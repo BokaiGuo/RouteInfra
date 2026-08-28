@@ -15,6 +15,7 @@ import uvicorn
 from routeinfra.agent import AgentService, ColdLoadManager, RuntimeDispatcher
 from routeinfra.api import create_agent_app
 from routeinfra.control import PlanSigner
+from routeinfra.plugins import builtin_plugin_registry, discover_device_snapshot
 
 
 def main() -> None:
@@ -76,10 +77,34 @@ def _heartbeat_loop(controller: str, node_id: str, endpoint: str) -> None:
     url = f"{controller.rstrip('/')}/v1/nodes/heartbeat"
     opener = build_opener(ProxyHandler({}))
     while True:
+        device = discover_device_snapshot()
+        registry = builtin_plugin_registry()
+        plugins = []
+        for plugin in registry.values():
+            try:
+                probe = plugin.health_check(device)
+            except Exception as exc:
+                plugins.append(
+                    {
+                        "manifest": plugin.manifest.to_dict(),
+                        "probe": {
+                            "plugin_id": plugin.manifest.plugin_id,
+                            "version": plugin.manifest.version,
+                            "state": "unavailable",
+                            "checks": {},
+                            "detail": f"health check failed: {type(exc).__name__}: {exc}",
+                            "failure_code": "runtime_unhealthy",
+                        },
+                    }
+                )
+            else:
+                plugins.append({"manifest": plugin.manifest.to_dict(), "probe": probe.to_dict()})
         payload = {
             "node_id": node_id,
             "endpoint": endpoint,
             "free_memory_bytes": _free_memory_bytes(),
+            "device_snapshot": device.to_dict(),
+            "plugins": plugins,
         }
         request = Request(
             url,

@@ -1,0 +1,23 @@
+name: Component adapter request
+description: Request support for an engine, KV system, transport, or device backend
+title: "[adapter] "
+labels: [adapter, compatibility]
+body:
+  - type: input
+    id: component
+    attributes:
+      label: Component and upstream URL
+    validations:
+      required: true
+  - type: textarea
+    id: boundary
+    attributes:
+      label: Proposed RouteInfra role and stable API
+      description: Explain whether this is an engine, scheduler, KV store, transport, kernel, or device backend.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Available evidence
+      description: Include exact model, runtime, device, and reproducible receipts if available.

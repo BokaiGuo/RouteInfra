@@ -10,6 +10,7 @@ from typing import Any, Optional
 from uuid import uuid4
 
 from routeinfra.contracts import RouteReceipt, RouteRequest, utc_now
+from routeinfra.plugins import DeviceSnapshot
 from routeinfra.routing.planner import EvidenceRouter, RoutingCandidate
 from .security import PlanSigner
 
@@ -20,6 +21,8 @@ class NodeRecord:
     endpoint: str
     last_heartbeat: datetime
     free_memory_bytes: Optional[int] = None
+    device_snapshot: Optional[DeviceSnapshot] = None
+    plugin_candidates: tuple[dict[str, Any], ...] = ()
 
     def healthy_at(self, now: datetime, timeout: timedelta) -> bool:
         return now - self.last_heartbeat <= timeout
@@ -48,9 +51,18 @@ class ControllerService:
         endpoint: str,
         *,
         free_memory_bytes: Optional[int] = None,
+        device_snapshot: Optional[DeviceSnapshot] = None,
+        plugin_candidates: tuple[dict[str, Any], ...] = (),
         now: Optional[datetime] = None,
     ) -> NodeRecord:
-        record = NodeRecord(node_id, endpoint, now or utc_now(), free_memory_bytes)
+        record = NodeRecord(
+            node_id,
+            endpoint,
+            now or utc_now(),
+            free_memory_bytes,
+            device_snapshot,
+            tuple(dict(item) for item in plugin_candidates),
+        )
         with self._lock:
             self._nodes[node_id] = record
         return record
@@ -86,6 +98,10 @@ class ControllerService:
                         node.free_memory_bytes
                         if node.free_memory_bytes is not None
                         else candidate.free_memory_bytes
+                    ),
+                    device_snapshot=node.device_snapshot or candidate.device_snapshot,
+                    plugin_candidates=(
+                        node.plugin_candidates or candidate.plugin_candidates
                     ),
                 )
             )
