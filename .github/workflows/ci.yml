@@ -1,0 +1,469 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master, develop ]
+
+jobs:
+  lint-and-check:
+    name: Lint and Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+      
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install flake8 pytest
+          # 安装项目依赖（如果有 requirements.txt）
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+      
+      - name: Lint with flake8
+        run: |
+          # 只检查项目根目录下的 Python 文件，排除子模块
+          pip install -e .
+          flake8 routeinfra/ examples/ scripts/ tests/ --max-line-length=120 --ignore=E501,W503
+
+  benchmark-smoke:
+    name: Benchmark Smoke
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+          pip install -e .
+
+      - name: Create tiny local model fixture
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          python scripts/create_tiny_model_fixture.py --output-dir .ci_tiny_model
+
+      - name: Run baseline benchmark smoke case
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          python -m routeinfra.examples.benchmark \
+            --model-path .ci_tiny_model \
+            --framework baseline \
+            --preset research \
+            --device auto \
+            --dataset data/benchmark_smoke_shared.json \
+            --num-samples 4 \
+            --concurrency 1 \
+            --cache-policies local_inmemory \
+            --schedule-policies fifo \
+            --observability-jsonl benchmark_results/smoke/baseline/observability.jsonl \
+            --output-dir benchmark_results/smoke/baseline
+
+      - name: Run fusion benchmark smoke case
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          python -m routeinfra.examples.benchmark \
+            --model-path .ci_tiny_model \
+            --framework fusion_infer \
+            --preset research \
+            --device auto \
+            --dataset data/benchmark_smoke_shared.json \
+            --num-samples 4 \
+            --concurrency 1 \
+            --cache-policies local_inmemory \
+            --schedule-policies fifo \
+            --observability-jsonl benchmark_results/smoke/fusion/observability.jsonl \
+            --output-dir benchmark_results/smoke/fusion
+
+      - name: Run hybrid hit benchmark smoke case
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          python -m routeinfra.examples.benchmark \
+            --model-path .ci_tiny_model \
+            --framework fusion_infer \
+            --preset remote_hybrid \
+            --device auto \
+            --dataset data/benchmark_smoke_shared.json \
+            --num-samples 4 \
+            --concurrency 1 \
+            --cache-policies remote_hybrid \
+            --schedule-policies fifo \
+            --remote-kv-endpoint "mock://benchmark-smoke-hybrid-hit?mode=hit&matched_len=4&effective_len=4&num_layers=2&num_kv_heads=4&head_size=8&device=cpu" \
+            --observability-jsonl benchmark_results/smoke/hybrid_hit/observability.jsonl \
+            --output-dir benchmark_results/smoke/hybrid_hit
+
+      - name: Run hybrid partial-hit benchmark smoke case
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          python -m routeinfra.examples.benchmark \
+            --model-path .ci_tiny_model \
+            --framework fusion_infer \
+            --preset remote_hybrid \
+            --device auto \
+            --dataset data/benchmark_smoke_shared.json \
+            --num-samples 4 \
+            --concurrency 1 \
+            --cache-policies remote_hybrid \
+            --schedule-policies fifo \
+            --remote-kv-endpoint "mock://benchmark-smoke-hybrid-partial?mode=partial&matched_len=4&effective_len=2&num_layers=2&num_kv_heads=4&head_size=8&device=cpu" \
+            --observability-jsonl benchmark_results/smoke/hybrid_partial/observability.jsonl \
+            --output-dir benchmark_results/smoke/hybrid_partial
+
+      - name: Run hybrid timeout-fallback benchmark smoke case
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          python -m routeinfra.examples.benchmark \
+            --model-path .ci_tiny_model \
+            --framework fusion_infer \
+            --preset remote_hybrid \
+            --device auto \
+            --dataset data/benchmark_smoke_shared.json \
+            --num-samples 4 \
+            --concurrency 1 \
+            --cache-policies remote_hybrid \
+            --schedule-policies fifo \
+            --remote-kv-endpoint "mock://benchmark-smoke-hybrid-timeout?mode_sequence=hit,timeout&matched_len=4&effective_len_sequence=4,0&num_layers=2&num_kv_heads=4&head_size=8&device=cpu" \
+            --observability-jsonl benchmark_results/smoke/hybrid_timeout_fallback/observability.jsonl \
+            --output-dir benchmark_results/smoke/hybrid_timeout_fallback
+
+      - name: Run hybrid local-only benchmark smoke case
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          python -m routeinfra.examples.benchmark \
+            --model-path .ci_tiny_model \
+            --framework fusion_infer \
+            --preset remote_hybrid \
+            --device auto \
+            --dataset data/benchmark_smoke_shared.json \
+            --num-samples 4 \
+            --concurrency 1 \
+            --cache-policies remote_hybrid \
+            --schedule-policies fifo \
+            --remote-kv-endpoint "mock://benchmark-smoke-hybrid-local-only?mode=miss&num_layers=2&num_kv_heads=4&head_size=8&device=cpu" \
+            --observability-jsonl benchmark_results/smoke/hybrid_local_only/observability.jsonl \
+            --output-dir benchmark_results/smoke/hybrid_local_only
+
+      - name: Run hybrid mixed partial-timeout benchmark smoke case
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          python -m routeinfra.examples.benchmark \
+            --model-path .ci_tiny_model \
+            --framework fusion_infer \
+            --preset remote_hybrid \
+            --device auto \
+            --dataset data/benchmark_smoke_shared.json \
+            --num-samples 4 \
+            --concurrency 1 \
+            --cache-policies remote_hybrid \
+            --schedule-policies fifo \
+            --remote-kv-endpoint "mock://benchmark-smoke-hybrid-mixed?mode_sequence=partial,timeout&matched_len=4&effective_len_sequence=2,0&num_layers=2&num_kv_heads=4&head_size=8&device=cpu" \
+            --observability-jsonl benchmark_results/smoke/hybrid_mixed_partial_timeout/observability.jsonl \
+            --output-dir benchmark_results/smoke/hybrid_mixed_partial_timeout
+
+      - name: Run benchmark safety smoke gates
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          python scripts/run_benchmark_safety_gates.py \
+            --model-path .ci_tiny_model \
+            --dataset data/benchmark_smoke_shared.json \
+            --output-root benchmark_results/smoke/safety_gates
+
+      - name: Validate benchmark outputs
+        run: |
+          test -f benchmark_results/smoke/baseline/manifest.json
+          test -f benchmark_results/smoke/baseline/summary.csv
+          test -f benchmark_results/smoke/baseline/observability.jsonl
+          test -f benchmark_results/smoke/fusion/manifest.json
+          test -f benchmark_results/smoke/fusion/summary.csv
+          test -f benchmark_results/smoke/fusion/observability.jsonl
+          test -f benchmark_results/smoke/hybrid_hit/manifest.json
+          test -f benchmark_results/smoke/hybrid_hit/summary.csv
+          test -f benchmark_results/smoke/hybrid_hit/observability.jsonl
+          test -f benchmark_results/smoke/hybrid_partial/manifest.json
+          test -f benchmark_results/smoke/hybrid_partial/summary.csv
+          test -f benchmark_results/smoke/hybrid_partial/observability.jsonl
+          test -f benchmark_results/smoke/hybrid_timeout_fallback/manifest.json
+          test -f benchmark_results/smoke/hybrid_timeout_fallback/summary.csv
+          test -f benchmark_results/smoke/hybrid_timeout_fallback/observability.jsonl
+          test -f benchmark_results/smoke/hybrid_local_only/manifest.json
+          test -f benchmark_results/smoke/hybrid_local_only/summary.csv
+          test -f benchmark_results/smoke/hybrid_local_only/observability.jsonl
+          test -f benchmark_results/smoke/hybrid_mixed_partial_timeout/manifest.json
+          test -f benchmark_results/smoke/hybrid_mixed_partial_timeout/summary.csv
+          test -f benchmark_results/smoke/hybrid_mixed_partial_timeout/observability.jsonl
+          python - <<'PY'
+          import csv
+          import json
+          from pathlib import Path
+
+          for name in (
+              "baseline",
+              "fusion",
+              "hybrid_hit",
+              "hybrid_partial",
+              "hybrid_timeout_fallback",
+              "hybrid_local_only",
+              "hybrid_mixed_partial_timeout",
+          ):
+              manifest = json.loads(Path(f"benchmark_results/smoke/{name}/manifest.json").read_text(encoding="utf-8"))
+              assert manifest["schema_version"] == "2.0", manifest
+              assert manifest["num_cases"] == 1, manifest
+              summary = Path(f"benchmark_results/smoke/{name}/summary.csv").read_text(encoding="utf-8")
+              assert "schema_version,run_id,git_commit,warmup_applied" in summary, summary
+              observability = Path(f"benchmark_results/smoke/{name}/observability.jsonl").read_text(encoding="utf-8")
+              assert '"event_type": "benchmark_case_result"' in observability, observability
+
+          def load_row(name):
+              with Path(f"benchmark_results/smoke/{name}/summary.csv").open("r", encoding="utf-8", newline="") as fh:
+                  rows = list(csv.DictReader(fh))
+              assert len(rows) == 1, rows
+              return rows[0]
+
+          hybrid_hit = load_row("hybrid_hit")
+          hybrid_partial = load_row("hybrid_partial")
+          hybrid_timeout = load_row("hybrid_timeout_fallback")
+          hybrid_local_only = load_row("hybrid_local_only")
+          hybrid_mixed = load_row("hybrid_mixed_partial_timeout")
+
+          assert int(float(hybrid_hit["prefetch_attempt_count"])) == 4, hybrid_hit
+          assert int(float(hybrid_hit["prefetch_timeout_count"])) == 0, hybrid_hit
+          assert float(hybrid_hit["avg_effective_cache_hit_tokens"]) == 4.0, hybrid_hit
+
+          assert int(float(hybrid_partial["prefetch_attempt_count"])) == 4, hybrid_partial
+          assert int(float(hybrid_partial["prefetch_timeout_count"])) == 0, hybrid_partial
+          assert float(hybrid_partial["avg_matched_tokens"]) == 4.0, hybrid_partial
+          assert float(hybrid_partial["avg_effective_cache_hit_tokens"]) == 2.0, hybrid_partial
+
+          assert int(float(hybrid_timeout["prefetch_attempt_count"])) == 4, hybrid_timeout
+          assert int(float(hybrid_timeout["prefetch_timeout_count"])) >= 1, hybrid_timeout
+          assert float(hybrid_timeout["avg_matched_tokens"]) == 4.0, hybrid_timeout
+          assert float(hybrid_timeout["avg_effective_cache_hit_tokens"]) == 4.0, hybrid_timeout
+
+          assert int(float(hybrid_local_only["prefetch_attempt_count"])) == 0, hybrid_local_only
+          assert int(float(hybrid_local_only["prefetch_timeout_count"])) == 0, hybrid_local_only
+          assert float(hybrid_local_only["avg_matched_tokens"]) == 4.0, hybrid_local_only
+          assert float(hybrid_local_only["avg_effective_cache_hit_tokens"]) == 4.0, hybrid_local_only
+
+          assert int(float(hybrid_mixed["prefetch_attempt_count"])) == 4, hybrid_mixed
+          assert int(float(hybrid_mixed["prefetch_timeout_count"])) >= 1, hybrid_mixed
+          assert float(hybrid_mixed["avg_matched_tokens"]) == 4.0, hybrid_mixed
+          assert float(hybrid_mixed["avg_effective_cache_hit_tokens"]) == 2.0, hybrid_mixed
+          PY
+
+      - name: Compare fusion benchmark against baseline
+        run: |
+          python -m routeinfra.examples.benchmark_compare \
+            --candidate-summary benchmark_results/smoke/fusion/summary.csv \
+            --reference-summary benchmark_results/smoke/baseline/summary.csv \
+            --min-tokens-per-second-ratio 0.50 \
+            --min-throughput-ratio 0.50 \
+            --output-json benchmark_results/smoke/comparison_fusion_vs_baseline.json
+
+      - name: Compare hybrid hit benchmark against fusion
+        run: |
+          python -m routeinfra.examples.benchmark_compare \
+            --candidate-summary benchmark_results/smoke/hybrid_hit/summary.csv \
+            --reference-summary benchmark_results/smoke/fusion/summary.csv \
+            --min-tokens-per-second-ratio 0.20 \
+            --min-throughput-ratio 0.20 \
+            --output-json benchmark_results/smoke/comparison_hybrid_hit_vs_fusion.json
+
+      - name: Compare hybrid partial-hit benchmark against hybrid hit
+        run: |
+          python -m routeinfra.examples.benchmark_compare \
+            --candidate-summary benchmark_results/smoke/hybrid_partial/summary.csv \
+            --reference-summary benchmark_results/smoke/hybrid_hit/summary.csv \
+            --min-tokens-per-second-ratio 0.05 \
+            --min-throughput-ratio 0.05 \
+            --output-json benchmark_results/smoke/comparison_hybrid_partial_vs_hit.json
+
+      - name: Compare hybrid timeout-fallback benchmark against hybrid hit
+        run: |
+          python -m routeinfra.examples.benchmark_compare \
+            --candidate-summary benchmark_results/smoke/hybrid_timeout_fallback/summary.csv \
+            --reference-summary benchmark_results/smoke/hybrid_hit/summary.csv \
+            --min-tokens-per-second-ratio 0.05 \
+            --min-throughput-ratio 0.05 \
+            --output-json benchmark_results/smoke/comparison_hybrid_timeout_vs_hit.json
+
+      - name: Compare hybrid local-only benchmark against hybrid hit
+        run: |
+          python -m routeinfra.examples.benchmark_compare \
+            --candidate-summary benchmark_results/smoke/hybrid_local_only/summary.csv \
+            --reference-summary benchmark_results/smoke/hybrid_hit/summary.csv \
+            --min-tokens-per-second-ratio 0.05 \
+            --min-throughput-ratio 0.05 \
+            --output-json benchmark_results/smoke/comparison_hybrid_local_only_vs_hit.json
+
+      - name: Compare hybrid mixed partial-timeout benchmark against hybrid partial
+        run: |
+          python -m routeinfra.examples.benchmark_compare \
+            --candidate-summary benchmark_results/smoke/hybrid_mixed_partial_timeout/summary.csv \
+            --reference-summary benchmark_results/smoke/hybrid_partial/summary.csv \
+            --min-tokens-per-second-ratio 0.05 \
+            --min-throughput-ratio 0.05 \
+            --output-json benchmark_results/smoke/comparison_hybrid_mixed_vs_partial.json
+
+      - name: Generate observability smoke reports
+        run: |
+          routeinfra-observability-report \
+            benchmark_results/smoke/baseline/observability.jsonl \
+            --output-dir benchmark_results/smoke/baseline/report
+          routeinfra-observability-report \
+            benchmark_results/smoke/fusion/observability.jsonl \
+            --output-dir benchmark_results/smoke/fusion/report
+          routeinfra-observability-report \
+            benchmark_results/smoke/hybrid_hit/observability.jsonl \
+            --output-dir benchmark_results/smoke/hybrid_hit/report
+          routeinfra-observability-report \
+            benchmark_results/smoke/hybrid_partial/observability.jsonl \
+            --output-dir benchmark_results/smoke/hybrid_partial/report
+          routeinfra-observability-report \
+            benchmark_results/smoke/hybrid_timeout_fallback/observability.jsonl \
+            --output-dir benchmark_results/smoke/hybrid_timeout_fallback/report
+          routeinfra-observability-report \
+            benchmark_results/smoke/hybrid_local_only/observability.jsonl \
+            --output-dir benchmark_results/smoke/hybrid_local_only/report
+          routeinfra-observability-report \
+            benchmark_results/smoke/hybrid_mixed_partial_timeout/observability.jsonl \
+            --output-dir benchmark_results/smoke/hybrid_mixed_partial_timeout/report
+          test -f benchmark_results/smoke/baseline/report/observability_report.md
+          test -f benchmark_results/smoke/baseline/report/observability_report.svg
+          test -f benchmark_results/smoke/fusion/report/observability_report.md
+          test -f benchmark_results/smoke/fusion/report/observability_report.svg
+          test -f benchmark_results/smoke/hybrid_hit/report/observability_report.md
+          test -f benchmark_results/smoke/hybrid_hit/report/observability_report.svg
+          test -f benchmark_results/smoke/hybrid_partial/report/observability_report.md
+          test -f benchmark_results/smoke/hybrid_partial/report/observability_report.svg
+          test -f benchmark_results/smoke/hybrid_timeout_fallback/report/observability_report.md
+          test -f benchmark_results/smoke/hybrid_timeout_fallback/report/observability_report.svg
+          test -f benchmark_results/smoke/hybrid_local_only/report/observability_report.md
+          test -f benchmark_results/smoke/hybrid_local_only/report/observability_report.svg
+          test -f benchmark_results/smoke/hybrid_mixed_partial_timeout/report/observability_report.md
+          test -f benchmark_results/smoke/hybrid_mixed_partial_timeout/report/observability_report.svg
+
+      - name: Generate benchmark smoke summary report
+        run: |
+          routeinfra-benchmark-report \
+            benchmark_results/smoke \
+            --output-dir benchmark_results/smoke/report \
+            --report-name benchmark_smoke_report
+          test -f benchmark_results/smoke/report/benchmark_smoke_report.summary.json
+          test -f benchmark_results/smoke/report/benchmark_smoke_report.md
+
+      - name: Generate benchmark evidence maturity report
+        run: |
+          routeinfra-evidence-report \
+            benchmark_results/smoke \
+            --output-dir benchmark_results/smoke/report \
+            --report-name evidence_maturity_report
+          test -f benchmark_results/smoke/report/evidence_maturity_report.summary.json
+          test -f benchmark_results/smoke/report/evidence_maturity_report.md
+
+      - name: Upload benchmark smoke artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-smoke-results
+          path: benchmark_results/smoke/
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.9', '3.10', '3.11']
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v4
+        with:
+          python-version: ${{ matrix.python-version }}
+      
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pytest-cov
+          # 安装项目依赖（如果有 requirements.txt）
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+      
+      - name: Run unit tests
+        run: |
+          pip install -e .
+          pytest tests/ -v --tb=short
+      
+      - name: Check test coverage
+        run: |
+          pytest tests/ --cov=routeinfra --cov-report=term-missing
+
+  integration-test:
+    name: Integration Test
+    runs-on: ubuntu-latest
+    # 只在主分支上运行集成测试，因为它们可能需要更多资源
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+      
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+      
+      - name: Run integration tests
+        run: |
+          pytest tests/ -v --tb=short

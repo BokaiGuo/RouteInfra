@@ -1,0 +1,306 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Executable runtime probes and managed OpenAI-compatible server processes."""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import time
+from dataclasses import dataclass
+from enum import Enum
+from pathlib import Path
+from typing import Callable, Optional, Sequence
+from urllib.error import URLError
+from urllib.request import ProxyHandler, Request, build_opener
+
+from routeinfra.contracts import ExecutionProfile, FailureCode, ModelVariant
+
+
+class RuntimeProbeState(str, Enum):
+    EXECUTABLE = "executable"
+    UNAVAILABLE = "unavailable"
+
+
+@dataclass(frozen=True)
+class RuntimeProbe:
+    name: str
+    state: RuntimeProbeState
+    command: tuple[str, ...]
+    detail: str
+    failure_code: Optional[FailureCode] = None
+    elapsed_ms: float = 0.0
+
+
+def _failure_code(output: str) -> FailureCode:
+    normalized = output.lower()
+    abi_markers = ("undefined symbol", "abi", "failed to load", "incompatible")
+    if any(marker in normalized for marker in abi_markers):
+        return FailureCode.RUNTIME_ABI_MISMATCH
+    return FailureCode.RUNTIME_UNHEALTHY
+
+
+class CommandRuntimeAdapter:
+    """A probe that proves a runtime command can execute successfully."""
+
+    def __init__(self, *, name: str, probe_command: Sequence[str], timeout_s: float = 20.0) -> None:
+        self.name = name
+        self.probe_command = tuple(str(item) for item in probe_command)
+        self.timeout_s = timeout_s
+
+    def probe(self) -> RuntimeProbe:
+        started = time.perf_counter()
+        try:
+            result = subprocess.run(
+                self.probe_command,
+                check=False,
+                capture_output=True,
+                text=True,
+                timeout=self.timeout_s,
+                env=dict(os.environ),
+            )
+        except FileNotFoundError as exc:
+            return RuntimeProbe(
+                name=self.name,
+                state=RuntimeProbeState.UNAVAILABLE,
+                command=self.probe_command,
+                detail=str(exc),
+                failure_code=FailureCode.RUNTIME_NOT_INSTALLED,
+                elapsed_ms=(time.perf_counter() - started) * 1000.0,
+            )
+        except subprocess.TimeoutExpired as exc:
+            return RuntimeProbe(
+                name=self.name,
+                state=RuntimeProbeState.UNAVAILABLE,
+                command=self.probe_command,
+                detail=f"probe timed out after {exc.timeout}s",
+                failure_code=FailureCode.RUNTIME_UNHEALTHY,
+                elapsed_ms=(time.perf_counter() - started) * 1000.0,
+            )
+        output = "\n".join(part for part in (result.stdout, result.stderr) if part).strip()
+        detail = output[-4000:] or f"process exited with status {result.returncode}"
+        if result.returncode == 0:
+            return RuntimeProbe(
+                name=self.name,
+                state=RuntimeProbeState.EXECUTABLE,
+                command=self.probe_command,
+                detail=detail,
+                elapsed_ms=(time.perf_counter() - started) * 1000.0,
+            )
+        return RuntimeProbe(
+            name=self.name,
+            state=RuntimeProbeState.UNAVAILABLE,
+            command=self.probe_command,
+            detail=detail,
+            failure_code=_failure_code(output),
+            elapsed_ms=(time.perf_counter() - started) * 1000.0,
+        )
+
+
+CommandFactory = Callable[[ModelVariant, ExecutionProfile, str, int], Sequence[str]]
+
+
+class ManagedRuntimeAdapter(CommandRuntimeAdapter):
+    """Lifecycle manager for one external OpenAI-compatible runtime process."""
+
+    def __init__(
+        self,
+        *,
+        name: str,
+        probe_command: Sequence[str],
+        command_factory: CommandFactory,
+        timeout_s: float = 20.0,
+    ) -> None:
+        super().__init__(name=name, probe_command=probe_command, timeout_s=timeout_s)
+        self.command_factory = command_factory
+        self.process: Optional[subprocess.Popen[str]] = None
+        self.endpoint: Optional[str] = None
+        self.log_path: Optional[Path] = None
+        self._log_handle = None
+
+    def build_command(
+        self,
+        model: ModelVariant,
+        profile: ExecutionProfile,
+        host: str,
+        port: int,
+    ) -> tuple[str, ...]:
+        return tuple(str(item) for item in self.command_factory(model, profile, host, port))
+
+    def start(
+        self,
+        model: ModelVariant,
+        profile: ExecutionProfile,
+        *,
+        host: str = "127.0.0.1",
+        port: int,
+        log_path: str | Path,
+    ) -> None:
+        if self.process is not None and self.process.poll() is None:
+            raise RuntimeError(f"{self.name} is already running")
+        command = self.build_command(model, profile, host, port)
+        self.log_path = Path(log_path)
+        self.log_path.parent.mkdir(parents=True, exist_ok=True)
+        self._log_handle = self.log_path.open("a", encoding="utf-8")
+        self.process = subprocess.Popen(
+            command,
+            stdout=self._log_handle,
+            stderr=subprocess.STDOUT,
+            text=True,
+            start_new_session=True,
+        )
+        self.endpoint = f"http://{host}:{port}"
+
+    def wait_ready(self, timeout_s: float = 300.0) -> None:
+        if self.process is None or self.endpoint is None:
+            raise RuntimeError(f"{self.name} has not been started")
+        deadline = time.monotonic() + timeout_s
+        opener = build_opener(ProxyHandler({}))
+        last_error = ""
+        while time.monotonic() < deadline:
+            if self.process.poll() is not None:
+                raise RuntimeError(f"{self.name} exited with status {self.process.returncode}")
+            try:
+                with opener.open(f"{self.endpoint}/v1/models", timeout=1.0) as response:
+                    if 200 <= response.status < 300:
+                        return
+            except (OSError, URLError) as exc:
+                last_error = str(exc)
+            time.sleep(0.1)
+        raise TimeoutError(f"{self.name} readiness timed out: {last_error}")
+
+    def generate_smoke(self, model_name: str, prompt: str = "Say OK") -> dict:
+        if self.endpoint is None:
+            raise RuntimeError(f"{self.name} has not been started")
+        payload = {
+            "model": model_name,
+            "messages": [{"role": "user", "content": prompt}],
+            "max_tokens": 2,
+            "temperature": 0,
+        }
+        request = Request(
+            f"{self.endpoint}/v1/chat/completions",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with build_opener(ProxyHandler({})).open(request, timeout=self.timeout_s) as response:
+            result = json.loads(response.read().decode("utf-8"))
+        if not isinstance(result, dict) or not result.get("choices"):
+            raise RuntimeError(f"{self.name} returned no generated choices")
+        return result
+
+    def chat(self, payload: dict, *, timeout_s: Optional[float] = None) -> dict:
+        if self.endpoint is None:
+            raise RuntimeError(f"{self.name} has not been started")
+        request = Request(
+            f"{self.endpoint}/v1/chat/completions",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with build_opener(ProxyHandler({})).open(
+            request, timeout=timeout_s or self.timeout_s
+        ) as response:
+            result = json.loads(response.read().decode("utf-8"))
+        if not isinstance(result, dict):
+            raise RuntimeError(f"{self.name} returned a non-object chat response")
+        return result
+
+    def stop(self, timeout_s: float = 10.0) -> None:
+        if self.process is not None and self.process.poll() is None:
+            self.process.terminate()
+            try:
+                self.process.wait(timeout=timeout_s)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+                self.process.wait(timeout=5.0)
+        self.process = None
+        if self._log_handle is not None:
+            self._log_handle.close()
+            self._log_handle = None
+
+
+def _vllm_command(model: ModelVariant, profile: ExecutionProfile, host: str, port: int) -> Sequence[str]:
+    options = profile.options
+    return [
+        "vllm",
+        "serve",
+        str(options.get("model_path") or model.model_id),
+        "--host",
+        host,
+        "--port",
+        str(port),
+        "--served-model-name",
+        model.variant_id,
+        "--dtype",
+        model.dtype,
+    ]
+
+
+def _sglang_command(model: ModelVariant, profile: ExecutionProfile, host: str, port: int) -> Sequence[str]:
+    options = profile.options
+    return [
+        sys.executable,
+        "-m",
+        "sglang.launch_server",
+        "--model-path",
+        str(options.get("model_path") or model.model_id),
+        "--host",
+        host,
+        "--port",
+        str(port),
+        "--served-model-name",
+        model.variant_id,
+        "--dtype",
+        model.dtype,
+    ]
+
+
+def _trtllm_command(model: ModelVariant, profile: ExecutionProfile, host: str, port: int) -> Sequence[str]:
+    options = profile.options
+    return [
+        "trtllm-serve",
+        str(options.get("model_path") or model.model_id),
+        "--host",
+        host,
+        "--port",
+        str(port),
+    ]
+
+
+class VLLMRuntimeAdapter(ManagedRuntimeAdapter):
+    def __init__(self) -> None:
+        super().__init__(name="vllm", probe_command=["vllm", "serve", "--help"], command_factory=_vllm_command)
+
+
+class SGLangRuntimeAdapter(ManagedRuntimeAdapter):
+    def __init__(self) -> None:
+        super().__init__(
+            name="sglang",
+            probe_command=[sys.executable, "-m", "sglang.launch_server", "--help"],
+            command_factory=_sglang_command,
+        )
+
+
+class TensorRTLLMRuntimeAdapter(ManagedRuntimeAdapter):
+    def __init__(self) -> None:
+        super().__init__(
+            name="tensorrt_llm",
+            probe_command=["trtllm-serve", "--help"],
+            command_factory=_trtllm_command,
+        )
+
+
+def builtin_runtime_adapters() -> dict[str, CommandRuntimeAdapter]:
+    return {
+        "fusion_infer": CommandRuntimeAdapter(
+            name="fusion_infer",
+            probe_command=[sys.executable, "-c", "import routeinfra.fusion_infer"],
+        ),
+        "vllm": VLLMRuntimeAdapter(),
+        "sglang": SGLangRuntimeAdapter(),
+        "tensorrt_llm": TensorRTLLMRuntimeAdapter(),
+        "ollama": CommandRuntimeAdapter(name="ollama", probe_command=["ollama", "--version"]),
+    }

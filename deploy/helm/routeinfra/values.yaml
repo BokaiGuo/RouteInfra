@@ -1,0 +1,34 @@
+image:
+  repository: routeinfra/routeinfra
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+planSecret:
+  existingSecret: routeinfra-plan-secret
+  key: plan-secret
+
+controller:
+  replicas: 1
+  port: 8080
+  database: /var/lib/routeinfra/controller.db
+  databaseSecret:
+    existingSecret: ""
+    key: database-url
+  persistence:
+    enabled: true
+    size: 10Gi
+  resources: {}
+
+agent:
+  port: 8081
+  capacityBytes: 16000000000
+  gpuResourceName: nvidia.com/gpu
+  gpuCount: 1
+  runtimeClassName: ""
+  resources: {}
+  nodeSelector: {}
+  tolerations: []
+
+serviceAccount:
+  create: true
+  name: ""

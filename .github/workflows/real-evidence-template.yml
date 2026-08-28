@@ -1,0 +1,329 @@
+name: Real Evidence Benchmark Template
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner_labels_json:
+        description: 'JSON array of runner labels, e.g. ["self-hosted","linux","x64","gpu"]'
+        required: true
+        default: '["self-hosted","linux","x64","gpu"]'
+      checkout_ref:
+        description: "Git ref / branch / tag to check out"
+        required: false
+        default: ""
+      python_version:
+        description: "Python version to use on the target machine"
+        required: true
+        default: "3.11"
+      config_path:
+        description: "Benchmark real evidence config path"
+        required: true
+        default: "configs/benchmark_real_evidence.yaml"
+      profiles:
+        description: "Comma-separated real evidence profiles"
+        required: true
+        default: "real_remote_hybrid,real_multi_gpu,real_long_context"
+      model_path:
+        description: "Path to the real local model on the target machine"
+        required: true
+        default: ""
+      tokenizer_path:
+        description: "Optional tokenizer path if different from model_path"
+        required: false
+        default: ""
+      remote_hybrid_dataset_path:
+        description: "Dataset path for real_remote_hybrid."
+        required: false
+        default: ""
+      multi_gpu_dataset_path:
+        description: "Dataset path for real_multi_gpu."
+        required: false
+        default: ""
+      long_context_dataset_path:
+        description: "Optional dataset path for real_long_context. Leave empty to use the profile's synthetic long-context requests."
+        required: false
+        default: ""
+      remote_kv_endpoint:
+        description: "Real remote KV endpoint. Required when profiles include real_remote_hybrid."
+        required: false
+        default: ""
+      remote_kv_model_config_json:
+        description: "JSON object used as remote_kv_model_config for real_remote_hybrid"
+        required: false
+        default: '{"num_layers":32,"num_kv_heads":8,"head_size":128}'
+      output_root:
+        description: "Optional output root. Leave empty to auto-generate under benchmark_results/real_evidence/"
+        required: false
+        default: ""
+      dry_run_only:
+        description: "Only print the planned real-evidence commands without executing them"
+        required: true
+        type: choice
+        options:
+          - "true"
+          - "false"
+        default: "false"
+      release_attach:
+        description: "Attach the resulting real-evidence artifact bundle to a GitHub release"
+        required: true
+        type: choice
+        options:
+          - "true"
+          - "false"
+        default: "false"
+      release_tag:
+        description: "Release tag used when release_attach=true"
+        required: false
+        default: ""
+      extra_pip_install:
+        description: "Optional extra pip install arguments for machine-specific deps"
+        required: false
+        default: ""
+      upload_artifact:
+        description: "Upload the generated artifact bundle"
+        required: true
+        type: choice
+        options:
+          - "true"
+          - "false"
+        default: "true"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: real-evidence-template-${{ github.event.inputs.checkout_ref || github.ref_name }}-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  real-evidence-template:
+    name: Run Real Evidence Template
+    runs-on: ${{ fromJson(github.event.inputs.runner_labels_json) }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.checkout_ref || github.ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ github.event.inputs.python_version }}
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+          pip install -e .
+          if [ -n "${{ github.event.inputs.extra_pip_install }}" ]; then
+            pip install ${{ github.event.inputs.extra_pip_install }}
+          fi
+
+      - name: Resolve output root
+        id: output_root
+        shell: bash
+        run: |
+          ROOT="${{ github.event.inputs.output_root }}"
+          if [ -z "$ROOT" ]; then
+            ROOT="benchmark_results/real_evidence/workflow_${GITHUB_RUN_ID}"
+          fi
+          echo "root_dir=$ROOT" >> "$GITHUB_OUTPUT"
+
+      - name: Validate dispatch options
+        shell: bash
+        run: |
+          if [ "${{ github.event.inputs.dry_run_only }}" = "true" ] && [ "${{ github.event.inputs.release_attach }}" = "true" ]; then
+            echo "dry_run_only=true 与 release_attach=true 不能同时启用"
+            exit 1
+          fi
+
+      - name: Resolve release attachment target
+        id: release_target
+        if: github.event.inputs.release_attach == 'true'
+        shell: bash
+        run: |
+          TAG="${{ github.event.inputs.release_tag }}"
+          if [ -z "$TAG" ]; then
+            REF="${{ github.event.inputs.checkout_ref }}"
+            case "$REF" in
+              refs/tags/*)
+                TAG="${REF#refs/tags/}"
+                ;;
+            esac
+          fi
+          if [ -z "$TAG" ]; then
+            echo "release_attach=true 时必须提供 release_tag，或将 checkout_ref 设置为 refs/tags/<tag>"
+            exit 1
+          fi
+          SAFE_TAG=$(printf '%s' "$TAG" | tr '/' '-')
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "safe_tag=$SAFE_TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Run real evidence benchmark collection
+        id: run_real_evidence
+        shell: bash
+        env:
+          CONFIG_PATH: ${{ github.event.inputs.config_path }}
+          PROFILES: ${{ github.event.inputs.profiles }}
+          MODEL_PATH: ${{ github.event.inputs.model_path }}
+          TOKENIZER_PATH: ${{ github.event.inputs.tokenizer_path }}
+          REMOTE_HYBRID_DATASET_PATH: ${{ github.event.inputs.remote_hybrid_dataset_path }}
+          MULTI_GPU_DATASET_PATH: ${{ github.event.inputs.multi_gpu_dataset_path }}
+          LONG_CONTEXT_DATASET_PATH: ${{ github.event.inputs.long_context_dataset_path }}
+          REMOTE_KV_ENDPOINT: ${{ github.event.inputs.remote_kv_endpoint }}
+          REMOTE_KV_MODEL_CONFIG_JSON: ${{ github.event.inputs.remote_kv_model_config_json }}
+          OUTPUT_ROOT: ${{ steps.output_root.outputs.root_dir }}
+        run: |
+          CMD=(python scripts/run_real_evidence_benchmarks.py
+            --config "$CONFIG_PATH"
+            --profile "$PROFILES"
+            --model-path "$MODEL_PATH"
+            --output-root "$OUTPUT_ROOT"
+          )
+          if [ -n "$TOKENIZER_PATH" ]; then
+            CMD+=(--tokenizer-path "$TOKENIZER_PATH")
+          fi
+          if [ -n "$REMOTE_HYBRID_DATASET_PATH" ]; then
+            CMD+=(--remote-hybrid-dataset-path "$REMOTE_HYBRID_DATASET_PATH")
+          fi
+          if [ -n "$MULTI_GPU_DATASET_PATH" ]; then
+            CMD+=(--multi-gpu-dataset-path "$MULTI_GPU_DATASET_PATH")
+          fi
+          if [ -n "$LONG_CONTEXT_DATASET_PATH" ]; then
+            CMD+=(--long-context-dataset-path "$LONG_CONTEXT_DATASET_PATH")
+          fi
+          if [ -n "$REMOTE_KV_ENDPOINT" ]; then
+            CMD+=(--remote-kv-endpoint "$REMOTE_KV_ENDPOINT")
+          fi
+          if [ -n "$REMOTE_KV_MODEL_CONFIG_JSON" ]; then
+            CMD+=(--remote-kv-model-config-json "$REMOTE_KV_MODEL_CONFIG_JSON")
+          fi
+          if [ "${{ github.event.inputs.dry_run_only }}" = "true" ]; then
+            CMD+=(--dry-run)
+          fi
+          printf '$ %q ' "${CMD[@]}"
+          printf '\n'
+          "${CMD[@]}"
+
+      - name: Dry run note
+        if: github.event.inputs.dry_run_only == 'true'
+        shell: bash
+        run: |
+          echo "dry_run_only=true: no benchmark artifacts were generated, uploaded, or attached to a release."
+
+      - name: Summarize generated artifacts
+        if: always() && github.event.inputs.dry_run_only != 'true'
+        shell: bash
+        run: |
+          ROOT="${{ steps.output_root.outputs.root_dir }}"
+          echo "Output root: $ROOT"
+          find "$ROOT" -maxdepth 3 -type f | sort | sed -n '1,200p'
+
+      - name: Upload real evidence artifacts
+        id: upload_real_evidence
+        if: always() && github.event.inputs.dry_run_only != 'true' && github.event.inputs.upload_artifact == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-evidence-${{ github.run_id }}
+          path: ${{ steps.output_root.outputs.root_dir }}/
+
+      - name: Create release attachment archive
+        if: success() && github.event.inputs.dry_run_only != 'true' && github.event.inputs.release_attach == 'true'
+        id: release_bundle
+        shell: bash
+        run: |
+          ROOT="${{ steps.output_root.outputs.root_dir }}"
+          SAFE_TAG="${{ steps.release_target.outputs.safe_tag }}"
+          ARCHIVE="real_evidence_${SAFE_TAG}_${GITHUB_RUN_ID}.tar.gz"
+          tar -czf "$ARCHIVE" "$ROOT"
+          echo "archive=$ARCHIVE" >> "$GITHUB_OUTPUT"
+
+      - name: Attach real evidence bundle to release
+        id: attach_release_bundle
+        if: success() && github.event.inputs.dry_run_only != 'true' && github.event.inputs.release_attach == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release_target.outputs.tag }}
+          files: |
+            ${{ steps.release_bundle.outputs.archive }}
+
+      - name: Write job summary
+        if: always()
+        shell: bash
+        env:
+          JOB_STATUS: ${{ job.status }}
+          OUTPUT_ROOT: ${{ steps.output_root.outputs.root_dir }}
+          CONFIG_PATH: ${{ github.event.inputs.config_path }}
+          PROFILES: ${{ github.event.inputs.profiles }}
+          DRY_RUN_ONLY: ${{ github.event.inputs.dry_run_only }}
+          UPLOAD_REQUESTED: ${{ github.event.inputs.upload_artifact }}
+          RELEASE_ATTACH_REQUESTED: ${{ github.event.inputs.release_attach }}
+          RELEASE_TAG: ${{ steps.release_target.outputs.tag }}
+          RUN_OUTCOME: ${{ steps.run_real_evidence.outcome }}
+          UPLOAD_OUTCOME: ${{ steps.upload_real_evidence.outcome }}
+          RELEASE_BUNDLE_ARCHIVE: ${{ steps.release_bundle.outputs.archive }}
+          RELEASE_ATTACH_OUTCOME: ${{ steps.attach_release_bundle.outcome }}
+        run: |
+          EVIDENCE_SUMMARY_JSON="$OUTPUT_ROOT/report/evidence_maturity_report.summary.json"
+          MOCK_SELF_PROVEN_COUNT=""
+          if [ -f "$EVIDENCE_SUMMARY_JSON" ]; then
+            MOCK_SELF_PROVEN_COUNT="$(python - "$EVIDENCE_SUMMARY_JSON" <<'PY'
+            import json
+            import sys
+            from pathlib import Path
+
+            path = Path(sys.argv[1])
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            print(payload.get("status_counts", {}).get("mock_self_proven", ""))
+            PY
+            )"
+          fi
+
+          {
+            echo "## Real Evidence Run Summary"
+            echo
+            echo "- job_status: \`$JOB_STATUS\`"
+            echo "- run_step_outcome: \`$RUN_OUTCOME\`"
+            echo "- dry_run_only: \`$DRY_RUN_ONLY\`"
+            echo "- config_path: \`$CONFIG_PATH\`"
+            echo "- profiles: \`$PROFILES\`"
+            echo "- output_root: \`$OUTPUT_ROOT\`"
+            echo
+            echo "### Evidence Artifacts"
+            if [ "$DRY_RUN_ONLY" = "true" ]; then
+              echo "- dry run only: no benchmark artifacts were generated"
+            else
+              echo "- evidence_summary_json: \`$OUTPUT_ROOT/report/evidence_maturity_report.summary.json\`"
+              echo "- evidence_markdown: \`$OUTPUT_ROOT/report/evidence_maturity_report.md\`"
+              echo "- collection_plan: \`$OUTPUT_ROOT/real_evidence_collection.plan.json\`"
+              echo "- remote_validator: \`$OUTPUT_ROOT/real_remote_hybrid/report/real_evidence_validation.summary.json\`"
+              echo "- multi_gpu_validator: \`$OUTPUT_ROOT/real_multi_gpu/report/real_evidence_validation.summary.json\`"
+              echo "- long_context_validator: \`$OUTPUT_ROOT/real_long_context/report/real_evidence_validation.summary.json\`"
+            fi
+            echo
+            echo "### Distribution"
+            echo "- upload_artifact_requested: \`$UPLOAD_REQUESTED\`"
+            echo "- upload_artifact_outcome: \`${UPLOAD_OUTCOME:-not_run}\`"
+            echo "- release_attach_requested: \`$RELEASE_ATTACH_REQUESTED\`"
+            if [ -n "$RELEASE_TAG" ]; then
+              echo "- release_tag: \`$RELEASE_TAG\`"
+            fi
+            if [ -n "$RELEASE_BUNDLE_ARCHIVE" ]; then
+              echo "- release_bundle_archive: \`$RELEASE_BUNDLE_ARCHIVE\`"
+            fi
+            echo "- release_attach_outcome: \`${RELEASE_ATTACH_OUTCOME:-not_run}\`"
+            echo
+            echo "### Suggested Next Step"
+            if [ "$DRY_RUN_ONLY" = "true" ]; then
+              echo "- dry-run 已成功；如果命令规划符合预期，下一次请将 \`dry_run_only\` 设为 \`false\` 再执行真实采集。"
+            fi
+            if [ -n "$MOCK_SELF_PROVEN_COUNT" ] && [ "$MOCK_SELF_PROVEN_COUNT" != "0" ]; then
+              echo "- evidence report 仍包含 \`mock_self_proven=$MOCK_SELF_PROVEN_COUNT\`；请优先检查真实模型路径、remote endpoint 是否不是 \`mock://\`，以及三个 profile 是否各自使用了正确的数据入口。"
+            fi
+            if [ "${RELEASE_ATTACH_OUTCOME:-}" = "success" ]; then
+              echo "- release attach 已成功；附件 \`$RELEASE_BUNDLE_ARCHIVE\` 已附加到 tag \`$RELEASE_TAG\`。"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

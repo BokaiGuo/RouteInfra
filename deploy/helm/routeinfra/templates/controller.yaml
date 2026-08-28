@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: routeinfra-controller
+spec:
+  replicas: {{ .Values.controller.replicas }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: routeinfra-controller
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: routeinfra-controller
+    spec:
+      serviceAccountName: {{ include "routeinfra.serviceAccountName" . }}
+      containers:
+        - name: controller
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["routeinfra-controller"]
+          args:
+            - --host
+            - 0.0.0.0
+            - --port
+            - "{{ .Values.controller.port }}"
+            {{- if not .Values.controller.databaseSecret.existingSecret }}
+            - --database
+            - "{{ .Values.controller.database }}"
+            {{- end }}
+          env:
+            - name: ROUTEINFRA_PLAN_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.planSecret.existingSecret }}
+                  key: {{ .Values.planSecret.key }}
+            {{- if .Values.controller.databaseSecret.existingSecret }}
+            - name: ROUTEINFRA_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.controller.databaseSecret.existingSecret }}
+                  key: {{ .Values.controller.databaseSecret.key }}
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.controller.port }}
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          resources: {{- toYaml .Values.controller.resources | nindent 12 }}
+          {{- if .Values.controller.persistence.enabled }}
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/routeinfra
+          {{- end }}
+      {{- if .Values.controller.persistence.enabled }}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: routeinfra-controller
+      {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: routeinfra-controller
+spec:
+  selector:
+    app.kubernetes.io/name: routeinfra-controller
+  ports:
+    - name: http
+      port: {{ .Values.controller.port }}
+      targetPort: http
+---
+{{- if .Values.controller.persistence.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: routeinfra-controller
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: {{ .Values.controller.persistence.size }}
+{{- end }}

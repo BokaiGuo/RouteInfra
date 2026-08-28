@@ -1,0 +1,26 @@
+[
+  {
+    "request_id": "bench-smoke-0",
+    "prompt": "Hello world benchmark test alpha beta",
+    "input_len": 6,
+    "output_len": 2
+  },
+  {
+    "request_id": "bench-smoke-1",
+    "prompt": "Hello world benchmark test alpha gamma",
+    "input_len": 6,
+    "output_len": 2
+  },
+  {
+    "request_id": "bench-smoke-2",
+    "prompt": "Hello world benchmark test beta gamma",
+    "input_len": 6,
+    "output_len": 2
+  },
+  {
+    "request_id": "bench-smoke-3",
+    "prompt": "Hello world benchmark test alpha beta",
+    "input_len": 6,
+    "output_len": 2
+  }
+]

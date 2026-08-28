@@ -1,0 +1,226 @@
+name: Release Benchmark Report
+
+on:
+  push:
+    tags:
+      - "v*"
+      - "release-*"
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag to use in generated report metadata"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-benchmark-report-${{ github.event.release.tag_name || github.ref_name || github.event.inputs.release_tag || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  release-benchmark-report:
+    name: Generate Release Benchmark Report
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        id: release_meta
+        run: |
+          TAG="${{ github.event.release.tag_name || github.ref_name || github.event.inputs.release_tag }}"
+          if [ -z "$TAG" ]; then
+            TAG="manual-${GITHUB_RUN_ID}"
+          fi
+          SAFE_TAG=$(printf '%s' "$TAG" | tr '/' '-')
+          ROOT_DIR="benchmark_results/release/${SAFE_TAG}"
+          echo "release_tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "safe_tag=$SAFE_TAG" >> "$GITHUB_OUTPUT"
+          echo "root_dir=$ROOT_DIR" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+          pip install -e .
+
+      - name: Create tiny local model fixture
+        env:
+          HF_HUB_OFFLINE: "1"
+          TRANSFORMERS_OFFLINE: "1"
+          HF_HUB_DISABLE_TELEMETRY: "1"
+        run: |
+          python scripts/create_tiny_model_fixture.py --output-dir .ci_tiny_model
+
+      - name: Run benchmark safety smoke gates
+        env:
+          HF_HUB_OFFLINE: "1"
+          TRANSFORMERS_OFFLINE: "1"
+          HF_HUB_DISABLE_TELEMETRY: "1"
+        run: |
+          ROOT_DIR="${{ steps.release_meta.outputs.root_dir }}"
+          python scripts/run_benchmark_safety_gates.py \
+            --model-path .ci_tiny_model \
+            --dataset data/benchmark_smoke_shared.json \
+            --output-root "$ROOT_DIR/safety_gates"
+
+      - name: Run baseline benchmark release case
+        env:
+          HF_HUB_OFFLINE: "1"
+          TRANSFORMERS_OFFLINE: "1"
+          HF_HUB_DISABLE_TELEMETRY: "1"
+        run: |
+          ROOT_DIR="${{ steps.release_meta.outputs.root_dir }}"
+          python -m routeinfra.examples.benchmark \
+            --model-path .ci_tiny_model \
+            --framework baseline \
+            --preset research \
+            --device auto \
+            --dataset data/benchmark_smoke_shared.json \
+            --num-samples 4 \
+            --concurrency 1 \
+            --cache-policies local_inmemory \
+            --schedule-policies fifo \
+            --observability-jsonl "$ROOT_DIR/baseline/observability.jsonl" \
+            --output-dir "$ROOT_DIR/baseline"
+
+      - name: Run fusion benchmark release case
+        env:
+          HF_HUB_OFFLINE: "1"
+          TRANSFORMERS_OFFLINE: "1"
+          HF_HUB_DISABLE_TELEMETRY: "1"
+        run: |
+          ROOT_DIR="${{ steps.release_meta.outputs.root_dir }}"
+          python -m routeinfra.examples.benchmark \
+            --model-path .ci_tiny_model \
+            --framework fusion_infer \
+            --preset research \
+            --device auto \
+            --dataset data/benchmark_smoke_shared.json \
+            --num-samples 4 \
+            --concurrency 1 \
+            --cache-policies local_inmemory \
+            --schedule-policies fifo \
+            --observability-jsonl "$ROOT_DIR/fusion/observability.jsonl" \
+            --output-dir "$ROOT_DIR/fusion"
+
+      - name: Run hybrid hit benchmark release case
+        env:
+          HF_HUB_OFFLINE: "1"
+          TRANSFORMERS_OFFLINE: "1"
+          HF_HUB_DISABLE_TELEMETRY: "1"
+        run: |
+          ROOT_DIR="${{ steps.release_meta.outputs.root_dir }}"
+          python -m routeinfra.examples.benchmark \
+            --model-path .ci_tiny_model \
+            --framework fusion_infer \
+            --preset remote_hybrid \
+            --device auto \
+            --dataset data/benchmark_smoke_shared.json \
+            --num-samples 4 \
+            --concurrency 1 \
+            --cache-policies remote_hybrid \
+            --schedule-policies fifo \
+            --remote-kv-endpoint "mock://release-benchmark-hybrid-hit?mode=hit&matched_len=4&effective_len=4&num_layers=2&num_kv_heads=4&head_size=8&device=cpu" \
+            --observability-jsonl "$ROOT_DIR/hybrid_hit/observability.jsonl" \
+            --output-dir "$ROOT_DIR/hybrid_hit"
+
+      - name: Compare release benchmark outputs
+        run: |
+          ROOT_DIR="${{ steps.release_meta.outputs.root_dir }}"
+          python -m routeinfra.examples.benchmark_compare \
+            --candidate-summary "$ROOT_DIR/fusion/summary.csv" \
+            --reference-summary "$ROOT_DIR/baseline/summary.csv" \
+            --min-tokens-per-second-ratio 0.50 \
+            --min-throughput-ratio 0.50 \
+            --output-json "$ROOT_DIR/comparison_fusion_vs_baseline.json"
+          python -m routeinfra.examples.benchmark_compare \
+            --candidate-summary "$ROOT_DIR/hybrid_hit/summary.csv" \
+            --reference-summary "$ROOT_DIR/fusion/summary.csv" \
+            --min-tokens-per-second-ratio 0.20 \
+            --min-throughput-ratio 0.20 \
+            --output-json "$ROOT_DIR/comparison_hybrid_hit_vs_fusion.json"
+
+      - name: Generate observability release reports
+        run: |
+          ROOT_DIR="${{ steps.release_meta.outputs.root_dir }}"
+          routeinfra-observability-report \
+            "$ROOT_DIR/baseline/observability.jsonl" \
+            --output-dir "$ROOT_DIR/baseline/report"
+          routeinfra-observability-report \
+            "$ROOT_DIR/fusion/observability.jsonl" \
+            --output-dir "$ROOT_DIR/fusion/report"
+          routeinfra-observability-report \
+            "$ROOT_DIR/hybrid_hit/observability.jsonl" \
+            --output-dir "$ROOT_DIR/hybrid_hit/report"
+
+      - name: Generate release benchmark reports
+        run: |
+          ROOT_DIR="${{ steps.release_meta.outputs.root_dir }}"
+          routeinfra-benchmark-report \
+            "$ROOT_DIR" \
+            --output-dir "$ROOT_DIR/report" \
+            --report-name benchmark_smoke_report
+          routeinfra-evidence-report \
+            "$ROOT_DIR" \
+            --output-dir "$ROOT_DIR/report" \
+            --report-name evidence_maturity_report
+          routeinfra-benchmark-release-report \
+            "$ROOT_DIR" \
+            --baseline-summary "$ROOT_DIR/baseline/summary.csv" \
+            --candidate-summary "$ROOT_DIR/fusion/summary.csv" \
+            --hybrid-summary "$ROOT_DIR/hybrid_hit/summary.csv" \
+            --release-tag "${{ steps.release_meta.outputs.release_tag }}" \
+            --owner "${{ github.repository }}" \
+            --compared-against "baseline + hybrid_hit smoke reference" \
+            --hardware "GitHub Actions ubuntu-latest CPU" \
+            --config-path "$GITHUB_WORKSPACE/routeinfra/core/default.yaml" \
+            --config-profile research \
+            --output-dir "$ROOT_DIR/release_report" \
+            --report-name release_baseline_report
+          test -f "$ROOT_DIR/report/benchmark_smoke_report.summary.json"
+          test -f "$ROOT_DIR/report/benchmark_smoke_report.md"
+          test -f "$ROOT_DIR/report/evidence_maturity_report.summary.json"
+          test -f "$ROOT_DIR/report/evidence_maturity_report.md"
+          test -f "$ROOT_DIR/release_report/release_baseline_report.summary.json"
+          test -f "$ROOT_DIR/release_report/release_baseline_report.md"
+
+      - name: Create bundled artifact archive
+        run: |
+          ROOT_DIR="${{ steps.release_meta.outputs.root_dir }}"
+          SAFE_TAG="${{ steps.release_meta.outputs.safe_tag }}"
+          tar -czf "benchmark_release_artifacts_${SAFE_TAG}.tar.gz" "$ROOT_DIR"
+
+      - name: Upload release benchmark artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-benchmark-${{ steps.release_meta.outputs.safe_tag }}
+          path: |
+            ${{ steps.release_meta.outputs.root_dir }}/
+            benchmark_release_artifacts_${{ steps.release_meta.outputs.safe_tag }}.tar.gz
+
+      - name: Attach reports to GitHub release
+        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release_meta.outputs.release_tag }}
+          files: |
+            ${{ steps.release_meta.outputs.root_dir }}/report/benchmark_smoke_report.md
+            ${{ steps.release_meta.outputs.root_dir }}/report/benchmark_smoke_report.summary.json
+            ${{ steps.release_meta.outputs.root_dir }}/report/evidence_maturity_report.md
+            ${{ steps.release_meta.outputs.root_dir }}/report/evidence_maturity_report.summary.json
+            ${{ steps.release_meta.outputs.root_dir }}/release_report/release_baseline_report.md
+            ${{ steps.release_meta.outputs.root_dir }}/release_report/release_baseline_report.summary.json
+            benchmark_release_artifacts_${{ steps.release_meta.outputs.safe_tag }}.tar.gz

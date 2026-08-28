@@ -1,0 +1,6 @@
+apiVersion: v2
+name: routeinfra
+description: Experimental RouteInfra Controller and GPU Agent deployment
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

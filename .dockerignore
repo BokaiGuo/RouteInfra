@@ -1,0 +1,12 @@
+.git
+.pytest_cache
+__pycache__
+*.pyc
+benchmark_results
+model_path
+.ci_dummy_model
+.ci_tiny_model
+data
+docs
+tests
+scripts

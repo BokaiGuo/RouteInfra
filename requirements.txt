@@ -1,0 +1,33 @@
+# 本文件面向 CI / 本地全量开发环境。
+# 最小安装建议使用:
+#   pip install -e .
+#   pip install -e ".[serve]"        # 需要 HTTP serving facade 时
+#   pip install -e ".[distributed]"  # 需要 Ray 等分布式依赖时
+#   pip install -e ".[dev]"          # 需要 pytest/flake8 时
+
+# 核心依赖
+torch>=2.0.0
+PyYAML>=6.0
+transformers>=4.30.0
+tqdm>=4.65.0
+numpy>=1.24.0
+
+# 分布式
+ray>=2.8.0
+
+# KV 缓存分布式（可选，多节点 Redis 共享）
+# pip install redis  # 启用 kv_cache_redis_url 时需安装
+
+# HTTP 服务
+fastapi>=0.100.0
+uvicorn>=0.22.0
+
+# 开发与测试
+pytest>=7.4.0
+flake8>=6.0.0
+
+# 可选图优化后端（按需安装）
+# onnx>=1.14.0
+# onnxruntime-gpu>=1.15.0
+# openvino>=2023.0.0
+# apache-tvm

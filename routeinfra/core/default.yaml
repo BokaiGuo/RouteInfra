@@ -1,0 +1,92 @@
+schema_version: "1.0"
+
+defaults:
+  inference:
+    framework: fusion_infer
+    preset: research
+    model_path: null
+    tokenizer_path: null
+    trust_remote_code: false
+    dtype: float16
+    device: auto
+    batch_size: 1
+    max_new_tokens: 128
+    temperature: 0.0
+    top_p: 1.0
+
+  request:
+    dataset_path: null
+    input_len: 32
+    output_len: 16
+    num_samples: 8
+
+  benchmark:
+    batch_sizes: [1, 4, 8]
+    cache_policies: [local_paged]
+    schedule_policies: [length_asc]
+
+  parallel:
+    parallel_strategy: none
+    tensor_parallel_size: 1
+    pipeline_parallel_size: 1
+    gpu_memory_utilization: 0.8
+    max_model_len: 4096
+    swap_space: 2
+    cpu_offload_gb: 0
+    enforce_eager: false
+
+  optimization:
+    use_compile: false
+    use_amp: true
+    compile_backend: inductor
+    compile_mode: default
+    attn_implementation: sdpa
+
+  runtime:
+    remote_kv_endpoint: null
+    remote_kv_model_config: null
+    max_queue_size: null
+    request_timeout_s: null
+
+  output:
+    output_dir: null
+    output_metrics: null
+    observability_jsonl: null
+    observability_append: false
+
+  extra: {}
+
+profiles:
+  research:
+    description: Mainline FusionInfer research path with continuous batching.
+    inference:
+      framework: fusion_infer
+      preset: research
+
+  remote_hybrid:
+    description: Remote-first plus local fallback hybrid KV research path.
+    inference:
+      framework: fusion_infer
+      preset: remote_hybrid
+    benchmark:
+      cache_policies: [remote_hybrid]
+
+  local_inmemory:
+    description: Local in-memory KV reuse path for short shared prefixes.
+    inference:
+      framework: fusion_infer
+      preset: local_inmemory
+    benchmark:
+      cache_policies: [local_inmemory]
+
+  baseline:
+    description: Baseline Hugging Face serving comparison path.
+    inference:
+      framework: baseline
+      preset: research
+
+  routeinfra:
+    description: RouteInfra control plane that selects a verified local execution plan.
+    inference:
+      framework: auto
+      preset: research

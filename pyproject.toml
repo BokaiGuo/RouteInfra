@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "routeinfra"
+version = "0.1.0"
+description = "Open-source evidence-gated routing and execution infrastructure for LLM inference"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+authors = [{name = "RouteInfra Contributors"}]
+keywords = ["llm", "inference", "routing", "infrastructure", "routeinfra"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "torch>=2.0.0",
+    "PyYAML>=6.0",
+    "transformers>=4.30.0",
+    "tqdm>=4.65.0",
+    "numpy>=1.24.0",
+]
+
+[project.optional-dependencies]
+serve = ["fastapi>=0.100.0", "uvicorn>=0.22.0"]
+controller = ["fastapi>=0.100.0", "uvicorn>=0.22.0", "redis>=5.0.0"]
+postgres = ["psycopg[binary]>=3.1.0"]
+kubernetes = ["kubernetes>=28.1.0"]
+dev = ["pytest>=7.4.0", "flake8>=6.0.0"]
+
+[project.scripts]
+routeinfra-infer = "routeinfra.examples.unified_infer:main"
+routeinfra-serve = "routeinfra.examples.serve:main"
+routeinfra-benchmark = "routeinfra.examples.benchmark:main"
+routeinfra-benchmark-compare = "routeinfra.examples.benchmark_compare:main"
+routeinfra-benchmark-report = "routeinfra.examples.benchmark_report:main"
+routeinfra-benchmark-release-report = "routeinfra.examples.benchmark_release_report:main"
+routeinfra-evidence-report = "routeinfra.examples.evidence_report:main"
+routeinfra-observability-report = "routeinfra.examples.observability_report:main"
+routeinfra-real-evidence = "routeinfra.examples.real_evidence:main"
+routeinfra-real-evidence-validate = "routeinfra.examples.real_evidence_validate:main"
+routeinfra-route = "routeinfra.examples.route:main"
+routeinfra-migrate = "routeinfra.migration:main"
+routeinfra-controller = "routeinfra.commands.controller:main"
+routeinfra-agent = "routeinfra.commands.agent:main"
+routeinfra-doctor = "routeinfra.commands.doctor:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["routeinfra*"]

@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: routeinfra-agent
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: routeinfra-agent
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: routeinfra-agent
+    spec:
+      serviceAccountName: {{ include "routeinfra.serviceAccountName" . }}
+      {{- if .Values.agent.runtimeClassName }}
+      runtimeClassName: {{ .Values.agent.runtimeClassName }}
+      {{- end }}
+      containers:
+        - name: agent
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["routeinfra-agent"]
+          args:
+            - --node-id
+            - $(NODE_NAME)
+            - --host
+            - 0.0.0.0
+            - --port
+            - "{{ .Values.agent.port }}"
+            - --capacity-bytes
+            - "{{ .Values.agent.capacityBytes }}"
+            - --controller-endpoint
+            - http://routeinfra-controller:{{ .Values.controller.port }}
+            - --advertise-endpoint
+            - http://$(POD_IP):{{ .Values.agent.port }}
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: ROUTEINFRA_PLAN_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.planSecret.existingSecret }}
+                  key: {{ .Values.planSecret.key }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.agent.port }}
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          resources:
+            limits:
+              {{ .Values.agent.gpuResourceName }}: {{ .Values.agent.gpuCount }}
+            {{- with .Values.agent.resources }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+      nodeSelector: {{- toYaml .Values.agent.nodeSelector | nindent 8 }}
+      tolerations: {{- toYaml .Values.agent.tolerations | nindent 8 }}

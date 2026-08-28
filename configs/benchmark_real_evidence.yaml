@@ -1,0 +1,76 @@
+schema_version: "1.0"
+
+profiles:
+  real_remote_hybrid:
+    description: Real-backend evidence profile for remote_hybrid with a non-mock remote KV service.
+    inference:
+      framework: fusion_infer
+      preset: remote_hybrid
+      device: auto
+      batch_size: 1
+      max_new_tokens: 256
+      trust_remote_code: true
+    request:
+      dataset_path: null
+      num_samples: 8
+    benchmark:
+      batch_sizes: [1]
+      cache_policies: [remote_hybrid]
+      schedule_policies: [fifo]
+    runtime:
+      remote_kv_endpoint: null
+      remote_kv_model_config: null
+      max_queue_size: 32
+      request_timeout_s: 5.0
+    parallel:
+      tensor_parallel_size: 1
+      pipeline_parallel_size: 1
+      gpu_memory_utilization: 0.9
+      max_model_len: 8192
+
+  real_multi_gpu:
+    description: Real-hardware evidence profile for multi-GPU local research serving.
+    inference:
+      framework: fusion_infer
+      preset: research
+      device: auto
+      batch_size: 4
+      max_new_tokens: 256
+      trust_remote_code: true
+    request:
+      dataset_path: null
+      num_samples: 16
+    benchmark:
+      batch_sizes: [4, 8]
+      cache_policies: [local_paged]
+      schedule_policies: [length_asc]
+    parallel:
+      tensor_parallel_size: 2
+      pipeline_parallel_size: 1
+      gpu_memory_utilization: 0.9
+      max_model_len: 8192
+      cpu_offload_gb: 16
+
+  real_long_context:
+    description: Real-hardware evidence profile for long-context local research serving.
+    inference:
+      framework: fusion_infer
+      preset: research
+      device: auto
+      batch_size: 1
+      max_new_tokens: 512
+      trust_remote_code: true
+    request:
+      dataset_path: null
+      input_len: 4096
+      output_len: 512
+      num_samples: 8
+    benchmark:
+      batch_sizes: [1, 2]
+      cache_policies: [local_paged]
+      schedule_policies: [length_asc]
+    parallel:
+      tensor_parallel_size: 1
+      pipeline_parallel_size: 1
+      gpu_memory_utilization: 0.9
+      max_model_len: 8192

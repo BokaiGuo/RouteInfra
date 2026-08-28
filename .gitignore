@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+
+# 模型（保留 model_path/README.md）
+model_path/*
+!model_path/README.md
+*.safetensors
+*.bin
+*.pt
+*.pth
+
+# 构建产物
+build/
+.conda/
+
+# 结果与缓存（保留 results 目录结构）
+results/*
+!results/.gitkeep
+inference_results_*.jsonl
+
+# 环境
+.venv/
+venv/
+env/
+
+# IDE（精简项目不提交）
+.vscode/
+.idea/
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 临时文件（保留 data/*.json 数据集）
+chatgpt*.json
+flash_attn*.tar.gz
+
+# Local research outputs and large non-source artifacts
+benchmark_results/
+fzuhpc.pdf
+engine_*/
+.codex
