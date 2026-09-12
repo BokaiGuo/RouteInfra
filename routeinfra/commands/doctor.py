@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 from pathlib import Path
@@ -13,6 +14,10 @@ from typing import Any, Optional
 from routeinfra.adapters import builtin_runtime_adapters
 from routeinfra.evidence import inspect_model_artifact
 from routeinfra.plugins import builtin_plugin_registry, discover_device_capability, discover_device_snapshot
+from routeinfra.core.logging import setup_logger, parse_log_level
+
+# Version info
+__version__ = "0.1.0"
 
 
 def collect_diagnostics(
@@ -86,12 +91,39 @@ def collect_diagnostics(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Inspect RouteInfra runtime, device, and plugin capabilities")
-    parser.add_argument("--model")
-    parser.add_argument("--output", type=Path)
+    parser.add_argument("--model", help="Model reference to inspect")
+    parser.add_argument("--output", type=Path, help="Output file path (default: stdout)")
+    parser.add_argument(
+        "--log-level",
+        default="warning",
+        choices=["debug", "info", "warning", "error", "critical"],
+        help="Logging level (default: warning)",
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"%(prog)s {__version__}",
+        help="Show version and exit",
+    )
     args = parser.parse_args()
+
+    # Setup logging
+    log_level = parse_log_level(args.log_level)
+    logger = setup_logger(
+        "routeinfra.doctor",
+        level=log_level,
+        log_to_file=False,
+        log_to_console=True,
+    )
+
+    logger.info("Starting RouteInfra diagnostics")
+    if args.model:
+        logger.info(f"Inspecting model: {args.model}")
+
     payload = collect_diagnostics(args.model)
     rendered = json.dumps(payload, indent=2, sort_keys=True)
     if args.output:
         args.output.write_text(rendered + "\n", encoding="utf-8")
+        logger.info(f"Diagnostics written to {args.output}")
     else:
         print(rendered)

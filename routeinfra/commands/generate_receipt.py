@@ -7,6 +7,7 @@ CLI 工具：为外部引擎生成 Capability Receipt
 """
 
 import argparse
+import logging
 import sys
 from pathlib import Path
 
@@ -16,6 +17,10 @@ from routeinfra.tools.generate_receipt import (
     save_receipt_to_file,
 )
 from routeinfra.contracts import ReceiptStatus
+from routeinfra.core.logging import setup_logger, parse_log_level
+
+# Version info
+__version__ = "0.1.0"
 
 
 def main():
@@ -93,8 +98,32 @@ cross-engine routing based on verified capabilities, not just claims.
         default=10,
         help="Max tokens for smoke test (default: 10)",
     )
+    parser.add_argument(
+        "--log-level",
+        default="info",
+        choices=["debug", "info", "warning", "error", "critical"],
+        help="Logging level (default: info)",
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"%(prog)s {__version__}",
+        help="Show version and exit",
+    )
 
     args = parser.parse_args()
+
+    # Setup logging
+    log_level = parse_log_level(args.log_level)
+    logger = setup_logger(
+        "routeinfra.generate_receipt",
+        level=log_level,
+        log_to_file=False,
+        log_to_console=True,
+    )
+
+    logger.info(f"Starting receipt generation for {args.engine}")
+    logger.debug(f"Configuration: model={args.model}, device={args.device}, port={args.port}")
 
     # 创建输出目录
     output_path = Path(args.output)
@@ -119,10 +148,12 @@ cross-engine routing based on verified capabilities, not just claims.
 
     try:
         # 生成 receipt
+        logger.info("Generating capability receipt...")
         receipt = generate_capability_receipt(config)
 
         # 保存到文件
         save_receipt_to_file(receipt, str(output_path))
+        logger.info(f"Receipt saved to {output_path}")
 
         # 输出结果
         if receipt.status == ReceiptStatus.VERIFIED:
@@ -136,10 +167,12 @@ cross-engine routing based on verified capabilities, not just claims.
                 perf = receipt.evidence["performance"]
                 if perf.get("throughput_tokens_per_s"):
                     print(f"   Throughput: {perf['throughput_tokens_per_s']:.1f} tokens/s")
+                    logger.info(f"Performance: {perf['throughput_tokens_per_s']:.1f} tokens/s")
 
             print()
             print("This receipt can now be used by RouteInfra's Evidence Router")
             print("for cross-engine routing based on verified capabilities.")
+            logger.info("Receipt generation completed successfully")
             return 0
 
         else:
@@ -147,11 +180,13 @@ cross-engine routing based on verified capabilities, not just claims.
             print(f"   Status: {receipt.status.value}")
             if receipt.failure_reason:
                 print(f"   Reason: {receipt.failure_reason}")
+                logger.error(f"Receipt generation failed: {receipt.failure_reason}")
             print(f"   Saved to: {output_path}")
             return 1
 
     except Exception as e:
         print(f"❌ Error: {e}")
+        logger.error(f"Receipt generation error: {e}", exc_info=True)
         import traceback
         traceback.print_exc()
         return 1

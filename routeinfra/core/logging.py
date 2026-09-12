@@ -47,10 +47,23 @@ def setup_logger(
     log_to_file: bool = True,
     log_to_console: bool = True,
 ) -> logging.Logger:
-    """创建并配置指定名称的 logger。"""
+    """创建并配置指定名称的 logger。
+
+    Args:
+        name: Logger name
+        log_dir: Directory for log files
+        level: Logging level (DEBUG, INFO, WARNING, ERROR, CRITICAL)
+        use_json: Use JSON formatter for structured logging
+        log_to_file: Write logs to file
+        log_to_console: Write logs to console
+
+    Returns:
+        Configured logger instance
+    """
 
     logger = logging.getLogger(name)
     logger.setLevel(level)
+    logger.propagate = False  # Prevent duplicate logs
 
     # 避免重复添加处理器
     if logger.handlers:
@@ -91,6 +104,34 @@ def get_logger(name: str) -> logging.Logger:
     return logger
 
 
+def parse_log_level(level_str: str) -> int:
+    """Parse log level string to logging constant.
+
+    Args:
+        level_str: Log level string (debug, info, warning, error, critical)
+
+    Returns:
+        logging level constant
+
+    Raises:
+        ValueError: If level string is invalid
+    """
+    level_map = {
+        'debug': logging.DEBUG,
+        'info': logging.INFO,
+        'warning': logging.WARNING,
+        'error': logging.ERROR,
+        'critical': logging.CRITICAL,
+    }
+    level_str_lower = level_str.lower()
+    if level_str_lower not in level_map:
+        raise ValueError(
+            f"Invalid log level: {level_str}. "
+            f"Valid levels: {', '.join(level_map.keys())}"
+        )
+    return level_map[level_str_lower]
+
+
 class PerformanceLogger:
     """性能指标日志记录器。"""
 
@@ -122,4 +163,4 @@ class PerformanceLogger:
         return self.metrics.copy()
 
 
-__all__ = ["JSONFormatter", "setup_logger", "get_logger", "PerformanceLogger"]
+__all__ = ["JSONFormatter", "setup_logger", "get_logger", "parse_log_level", "PerformanceLogger"]
