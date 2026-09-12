@@ -76,7 +76,7 @@ class FusionEngineConfig:
     use_amp: bool = True
     compile_backend: str = "inductor"
     compile_mode: str = "default"  # default | reduce-overhead | max-autotune
-    attn_implementation: str = "sdpa"  # sdpa | flash_attention_2 | eager | auto
+    attn_implementation: str = "flash_attention_2"  # flash_attention_2 | sdpa | eager | auto
     prefetch_min_tokens: int = 32  # 低于此长度不触发 prefetch；生产可设为 256
     use_pin_memory_input: bool = True  # vLLM 风格 pin_memory 加速 CPU→GPU 传输
     tokenize_max_workers: int = 2  # 多线程 tokenize，性能最优默认 2

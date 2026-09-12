@@ -112,9 +112,13 @@ class BuiltinPlugin:
             adapter.generate_smoke(model.variant_id)
         except Exception as exc:
             adapter.stop()
+            detail = f"{self.manifest.plugin_id} model load/generate failed: {type(exc).__name__}: {exc}"
+            log_tail = adapter.diagnostic_tail()
+            if log_tail:
+                detail += f"\nserver log tail:\n{log_tail}"
             raise PluginLifecycleError(
-                classify_execution_failure(exc),
-                f"{self.manifest.plugin_id} model load/generate failed: {type(exc).__name__}: {exc}",
+                classify_execution_failure(RuntimeError(detail)),
+                detail,
             ) from exc
         return adapter
 

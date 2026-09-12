@@ -77,3 +77,6 @@ def test_execution_failure_classifies_unsupported_operator() -> None:
     assert classify_execution_failure(
         NotImplementedError("NYI: embedding dimension must be at least 16; got head dimension 8")
     ) is FailureCode.OPERATOR_UNSUPPORTED
+    assert classify_execution_failure(
+        ValueError("Head size 8 is not supported by TritonAttention")
+    ) is FailureCode.OPERATOR_UNSUPPORTED

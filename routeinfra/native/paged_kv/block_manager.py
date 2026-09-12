@@ -137,7 +137,7 @@ class KVCacheBlockManager:
         block_ids: List[int],
         batch_size: int = 1,
         num_tokens: Optional[int] = None,
-    ) -> tuple:
+    ):
         """
         将 block 布局转换为 HuggingFace past_key_values 格式。
 
@@ -147,11 +147,11 @@ class KVCacheBlockManager:
             num_tokens: 有效 token 数，None 则为 len(block_ids)*block_size
 
         Returns:
-            past_key_values: tuple of (k, v) per layer
+            past_key_values: DynamicCache or tuple of (k, v) per layer (compatible with transformers 4.53+)
             k,v shape: [batch, num_heads, seq_len, head_dim]
         """
         if not self._initialized or self._k_cache is None or not block_ids:
-            return ()
+            return None
         a = self.allocator
         total = len(block_ids) * a.block_size
         num_tokens = num_tokens if num_tokens is not None else total
@@ -160,7 +160,7 @@ class KVCacheBlockManager:
         past = []
         bid_t = torch.tensor(block_ids, device=self._k_cache.device, dtype=torch.long)
         if bid_t.numel() == 0:
-            return ()
+            return None
         for layer_idx in range(a.num_layers):
             k_blocks = self._k_cache[layer_idx]  # [num_blocks, block_size, nh, hs]
             v_blocks = self._v_cache[layer_idx]
@@ -170,16 +170,28 @@ class KVCacheBlockManager:
             k_gathered = k_gathered.permute(1, 0, 2).unsqueeze(0).expand(batch_size, -1, -1, -1)
             v_gathered = v_gathered.permute(1, 0, 2).unsqueeze(0).expand(batch_size, -1, -1, -1)
             past.append((k_gathered, v_gathered))
-        return tuple(past)
+
+        # Transformers 4.53+ 需要 DynamicCache 对象
+        try:
+            from transformers import DynamicCache
+            cache = DynamicCache()
+            for layer_idx, (k, v) in enumerate(past):
+                cache.update(k, v, layer_idx=layer_idx)
+            return cache
+        except (ImportError, AttributeError, Exception):
+            # 降级到 tuple (兼容旧版本)
+            return tuple(past)
 
     def scatter_past_key_values(
         self,
-        past_key_values: tuple,
+        past_key_values,
         block_ids: List[int],
         start_idx: int = 0,
     ) -> None:
         """
         将 HF past_key_values 写回 block。
+
+        支持 DynamicCache (transformers 4.53+) 和 tuple 格式。
 
         Args:
             past_key_values: HF 格式
@@ -188,6 +200,15 @@ class KVCacheBlockManager:
         """
         if not self._initialized or not past_key_values:
             return
+
+        # 转换 DynamicCache 为 tuple 格式
+        try:
+            from transformers import DynamicCache
+            if isinstance(past_key_values, DynamicCache):
+                past_key_values = past_key_values.to_legacy_cache()
+        except (ImportError, AttributeError, Exception):
+            pass
+
         a = self.allocator
         read_offset = start_idx  # 从 past 的 start_idx 开始写入 block
         for layer_idx, (k, v) in enumerate(past_key_values):

@@ -130,6 +130,19 @@ class ManagedRuntimeAdapter(CommandRuntimeAdapter):
         self.log_path: Optional[Path] = None
         self._log_handle = None
 
+    def diagnostic_tail(self, max_bytes: int = 8000) -> str:
+        """Return the managed server log tail for fail-closed receipts."""
+        if self.log_path is None or not self.log_path.is_file():
+            return ""
+        try:
+            with self.log_path.open("rb") as handle:
+                handle.seek(0, 2)
+                size = handle.tell()
+                handle.seek(max(0, size - max_bytes))
+                return handle.read(max_bytes).decode("utf-8", errors="replace").strip()
+        except OSError:
+            return ""
+
     def build_command(
         self,
         model: ModelVariant,
@@ -172,7 +185,11 @@ class ManagedRuntimeAdapter(CommandRuntimeAdapter):
         last_error = ""
         while time.monotonic() < deadline:
             if self.process.poll() is not None:
-                raise RuntimeError(f"{self.name} exited with status {self.process.returncode}")
+                detail = f"{self.name} exited with status {self.process.returncode}"
+                tail = self.diagnostic_tail()
+                if tail:
+                    detail += f"; server log tail:\n{tail}"
+                raise RuntimeError(detail)
             try:
                 with opener.open(f"{self.endpoint}/v1/models", timeout=1.0) as response:
                     if 200 <= response.status < 300:
@@ -230,6 +247,78 @@ class ManagedRuntimeAdapter(CommandRuntimeAdapter):
         if not isinstance(result, dict) or not result.get("choices"):
             raise RuntimeError(f"{self.name} returned no generated choices")
         return result
+
+    def start_process(self, model_path: str, config: dict) -> Optional[subprocess.Popen]:
+        """简化的进程启动接口，用于 receipt 生成工具。"""
+        # 创建临时 ModelVariant 和 ExecutionProfile
+        from routeinfra.contracts import ModelVariant, ExecutionProfile
+
+        model = ModelVariant(
+            model_id=model_path,
+            variant_id=model_path.split('/')[-1] if '/' in model_path else model_path,
+            dtype=config.get("dtype", "auto"),
+        )
+
+        profile = ExecutionProfile(
+            engine=self.name,
+            options=config,
+        )
+
+        import tempfile
+        log_file = tempfile.NamedTemporaryFile(mode='w', delete=False, suffix='.log')
+        log_path = log_file.name
+        log_file.close()
+
+        self.start(
+            model=model,
+            profile=profile,
+            host="127.0.0.1",
+            port=config.get("port", 8000),
+            log_path=log_path,
+        )
+
+        return self.process
+
+    def check_readiness(self, base_url: str, timeout_s: float = 120.0) -> bool:
+        """简化的就绪检查接口，用于 receipt 生成工具。"""
+        self.endpoint = base_url
+        try:
+            self.wait_ready(timeout_s=timeout_s)
+            return True
+        except (TimeoutError, RuntimeError):
+            return False
+
+    def generate_smoke_test(
+        self,
+        base_url: str,
+        model_id: str,
+        prompt: str = "Hello",
+        max_tokens: int = 10
+    ) -> dict:
+        """简化的烟测接口，用于 receipt 生成工具。"""
+        self.endpoint = base_url
+        try:
+            result = self.generate_smoke(model_name=model_id, prompt=prompt)
+
+            # 提取响应文本
+            response_text = ""
+            if result.get("choices"):
+                choice = result["choices"][0]
+                if "message" in choice:
+                    response_text = choice["message"].get("content", "")
+                elif "text" in choice:
+                    response_text = choice["text"]
+
+            return {
+                "success": True,
+                "response": response_text,
+                "raw": result,
+            }
+        except Exception as e:
+            return {
+                "success": False,
+                "error": str(e),
+            }
 
     def chat(self, payload: dict, *, timeout_s: Optional[float] = None) -> dict:
         if self.endpoint is None:

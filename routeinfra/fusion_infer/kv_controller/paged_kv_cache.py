@@ -30,7 +30,7 @@ class PagedKVCacheAdapter(KVStoreAdapter):
 
     def __init__(
         self,
-        num_blocks: int = 512,
+        num_blocks: int = 128,  # 降低到 128 避免 OOM (512 blocks * 16 tokens * 32 layers * 8 heads * 128 head_size * 2 bytes = 512MB per KV)
         block_size: int = 16,
         num_layers: int = 32,
         num_kv_heads: int = 8,

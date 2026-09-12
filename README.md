@@ -98,6 +98,10 @@ logical model group
 python -m venv .venv
 source .venv/bin/activate
 pip install -e '.[dev,serve]'
+
+# Optional: Install FlashAttention-2 for better performance (recommended)
+pip install flash-attn --no-build-isolation
+```
 pytest -q
 routeinfra-doctor --model .ci_tiny_model
 ```

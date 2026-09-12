@@ -33,6 +33,7 @@ serve = ["fastapi>=0.100.0", "uvicorn>=0.22.0"]
 controller = ["fastapi>=0.100.0", "uvicorn>=0.22.0", "redis>=5.0.0"]
 postgres = ["psycopg[binary]>=3.1.0"]
 kubernetes = ["kubernetes>=28.1.0"]
+flash-attn = ["flash-attn>=2.0.0"]
 dev = ["pytest>=7.4.0", "flake8>=6.0.0"]
 
 [project.scripts]
@@ -51,6 +52,7 @@ routeinfra-migrate = "routeinfra.migration:main"
 routeinfra-controller = "routeinfra.commands.controller:main"
 routeinfra-agent = "routeinfra.commands.agent:main"
 routeinfra-doctor = "routeinfra.commands.doctor:main"
+routeinfra-generate-receipt = "routeinfra.commands.generate_receipt:main"
 
 [tool.setuptools.packages.find]
 where = ["."]

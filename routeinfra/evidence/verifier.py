@@ -35,6 +35,9 @@ def classify_execution_failure(error: Exception) -> FailureCode:
             "unsupported backend",
             "unsupported head",
             "head dimension",
+            "head size",
+            "not supported by triton",
+            "not supported by flex",
         )
     ):
         return FailureCode.OPERATOR_UNSUPPORTED

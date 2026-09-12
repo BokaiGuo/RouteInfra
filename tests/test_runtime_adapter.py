@@ -145,3 +145,11 @@ def test_external_runtime_environment_preserves_operator_backend_choice(monkeypa
     assert environment["ROUTEINFRA_TEST_ENV"] == "inherited"
     assert environment["ROUTEINFRA_COMPONENT"] == "vllm"
     assert environment["VLLM_ATTENTION_BACKEND"] == "TORCH_SDPA"
+
+
+def test_managed_runtime_exposes_server_log_tail(tmp_path) -> None:
+    adapter = _adapter()
+    adapter.log_path = tmp_path / "runtime.log"
+    adapter.log_path.write_text("startup\noperator failure: head size 8\n", encoding="utf-8")
+
+    assert "operator failure: head size 8" in adapter.diagnostic_tail()
