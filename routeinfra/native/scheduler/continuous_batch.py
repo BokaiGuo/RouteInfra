@@ -50,6 +50,7 @@ class ContinuousBatchScheduler:
     Continuous Batching 调度器。
 
     维护请求队列，每轮返回 prefill batch 与 decode batch。
+    支持动态调整 batch size（通过 update_limits 方法）。
     """
 
     def __init__(
@@ -62,6 +63,17 @@ class ContinuousBatchScheduler:
         self._pending: List[ScheduledRequest] = []
         self._prefill_inflight: List[ScheduledRequest] = []
         self._decoding: List[ScheduledRequest] = []
+
+    def update_limits(
+        self,
+        max_prefill_tokens: Optional[int] = None,
+        max_decode_batch_size: Optional[int] = None,
+    ) -> None:
+        """更新调度限制（用于动态批处理）。"""
+        if max_prefill_tokens is not None:
+            self.max_prefill_tokens = max_prefill_tokens
+        if max_decode_batch_size is not None:
+            self.max_decode_batch_size = max_decode_batch_size
 
     def add_request(
         self,

@@ -7,10 +7,18 @@ from .continuous_batch import (
     ScheduledRequest,
     SchedulerOutput,
 )
+from .dynamic_batching import (
+    DynamicBatchingController,
+    BatchSizeConfig,
+    GPUUtilizationMetrics,
+)
 
 __all__ = [
     "ContinuousBatchScheduler",
     "RequestState",
     "ScheduledRequest",
     "SchedulerOutput",
+    "DynamicBatchingController",
+    "BatchSizeConfig",
+    "GPUUtilizationMetrics",
 ]

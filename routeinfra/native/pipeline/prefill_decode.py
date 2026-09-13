@@ -20,6 +20,7 @@ from routeinfra.native.scheduler import (
     RequestState,
     ScheduledRequest,
     SchedulerOutput,
+    DynamicBatchingController,
 )
 
 
@@ -70,6 +71,8 @@ class PrefillDecodeEngine:
     3. 执行 decode step（gather 从 block，生成 1 token，scatter 新 token）
     4. 更新 scheduler 状态
     5. 重复直至无更多工作
+
+    支持动态批处理：根据 GPU 利用率实时调整 batch size。
     """
 
     def __init__(
@@ -81,6 +84,7 @@ class PrefillDecodeEngine:
         max_decode_batch: int = 256,
         num_blocks: int = 512,
         block_size: int = 16,
+        enable_dynamic_batching: bool = False,
     ) -> None:
         self.model = model
         self.tokenizer = tokenizer
@@ -98,6 +102,15 @@ class PrefillDecodeEngine:
         self._eos_id = getattr(tokenizer, "eos_token_id", None) or getattr(
             tokenizer, "pad_token_id", None
         )
+
+        # Dynamic batching controller
+        self.enable_dynamic_batching = enable_dynamic_batching
+        self.dynamic_batching: Optional[DynamicBatchingController] = None
+        if enable_dynamic_batching:
+            self.dynamic_batching = DynamicBatchingController(
+                initial_prefill_tokens=max_prefill_tokens,
+                initial_decode_batch=max_decode_batch,
+            )
 
         params = _model_config_to_kv_params(getattr(model, "config", None) or {})
         allocator = BlockAllocator(
@@ -135,6 +148,14 @@ class PrefillDecodeEngine:
         Returns:
             SchedulerOutput: 含 prefill_requests, decode_requests, finished_ids
         """
+        # 动态调整 batch size
+        if self.enable_dynamic_batching and self.dynamic_batching is not None:
+            config = self.dynamic_batching.get_current_config()
+            self.scheduler.update_limits(
+                max_prefill_tokens=config.prefill_tokens,
+                max_decode_batch_size=config.decode_batch_size,
+            )
+
         return self.scheduler.schedule()
 
     def _prefill_requests(
@@ -453,6 +474,16 @@ class PrefillDecodeEngine:
                         results.append(self._results[rid])
             self._prefill_requests(out.prefill_requests)
             self._decode_requests(out.decode_requests)
+
+            # 动态调整 batch size（基于 GPU 利用率）
+            if self.enable_dynamic_batching and self.dynamic_batching is not None:
+                has_prefill = len(out.prefill_requests) > 0
+                has_decode = len(out.decode_requests) > 0
+                self.dynamic_batching.adjust_batch_sizes(
+                    prefill_active=has_prefill,
+                    decode_active=has_decode,
+                )
+
             if not out.prefill_requests and not out.decode_requests and not out.finished_ids:
                 break
         return results
@@ -501,3 +532,14 @@ class PrefillDecodeEngine:
                 )
             )
         return metrics
+
+    def get_dynamic_batching_stats(self) -> Optional[dict]:
+        """获取动态批处理统计信息。"""
+        if self.enable_dynamic_batching and self.dynamic_batching is not None:
+            return self.dynamic_batching.get_stats()
+        return None
+
+    def cleanup(self) -> None:
+        """清理资源。"""
+        if self.enable_dynamic_batching and self.dynamic_batching is not None:
+            self.dynamic_batching.cleanup()
