@@ -118,3 +118,14 @@ class ControllerService:
         signed_receipt = replace(receipt, selected_plan=signed)
         self.store.put_route_receipt(signed_receipt)
         return signed_receipt
+
+    def list_active_nodes(self, now: Optional[datetime] = None) -> list[NodeRecord]:
+        """Return list of healthy nodes based on recent heartbeats."""
+        timestamp = now or utc_now()
+        with self._lock:
+            records = list(self._nodes.values())
+        return [rec for rec in records if rec.healthy_at(timestamp, self.heartbeat_timeout)]
+
+    def list_candidates(self, now: Optional[datetime] = None) -> list[RoutingCandidate]:
+        """Return list of active routing candidates."""
+        return self.candidates(now)
