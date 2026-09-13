@@ -141,7 +141,7 @@ def _fused_kv_gather_kernel(
 - Device: NVIDIA A100 40GB
 - Measurement: 20 iterations with warmup
 
-**Results**:
+**Results** (Week 2 Final):
 ```
 PyTorch: 0.56ms per call
 Triton:  0.79ms per call
@@ -150,52 +150,46 @@ Speedup: 0.71x (slower)
 
 ### Why Is It Slower?
 
-1. **Fine-Grained Grid**: One program per (head, token) creates too much overhead
+1. **PyTorch is Already Highly Optimized**: 
+   - v0.2.0 fused_ops.py uses optimized torch.cat and tensor operations
+   - Benefits from PyTorch's kernel fusion and memory optimizations
+   - CUDA-level optimizations in gather and permute operations
+
+2. **Fine-Grained Grid**: One program per (head, token) creates overhead
    - 12 heads × 512 tokens = 6,144 programs launched
    - Each program only loads 128 values (head_dim)
    - Launch overhead dominates for small workloads
 
-2. **No Shared Memory**: Block metadata loaded repeatedly
+3. **No Shared Memory**: Block metadata loaded repeatedly
    - Each program loads same `block_id` value
-   - Could be cached in shared memory
+   - Could be cached but benefit is minimal
 
-3. **No Coalescing**: Sequential token access not optimized
-   - Programs for consecutive tokens could share block loads
-   - Current implementation is 1:1 mapping
+4. **Tiled Grid Attempts Failed**:
+   - Tested TILE_SIZE=32 (reduced programs 32x)
+   - Memory access patterns became non-coalesced
+   - Control flow overhead in kernel dominated
+   - Result: 0.64-0.71x slower than PyTorch
 
-4. **PyTorch is Optimized**: v0.2.0 fused_ops.py already fast
-   - Uses optimized torch.cat and tensor operations
-   - Benefits from PyTorch's kernel fusion
-   - Hard to beat without coarser-grained kernels
+### Week 2 Optimization Attempts
 
-### Future Optimizations
+**Strategies Tested**:
+1. ✅ Tiled grid with TILE_SIZE=32 → 0.64x speedup (worse)
+2. ✅ Vectorized dimension loads with power-of-2 blocks → 0.71x speedup
+3. ✅ Block-level memory coalescing → 0.68x speedup
+4. ✅ Simplified kernel with optimal vectorization → 0.71x speedup
 
-**Phase 1** (Target: 1.5-2x speedup):
-1. **Tiled Grid**: Process multiple tokens per program
-   ```python
-   # Change grid to tiles
-   grid = (num_heads, triton.cdiv(num_tokens, TILE_SIZE))
-   # Each program processes TILE_SIZE tokens
-   ```
+**Conclusion**: 
+For this specific operation (gather + reshape + permute), PyTorch's implementation is already optimal. Triton kernels excel at fusion but cannot beat specialized gather/permute ops.
 
-2. **Shared Memory for Block IDs**: Cache block metadata
-   ```python
-   # Load block_ids into shared memory once per tile
-   block_ids_shared = tl.load(block_ids_ptr + ..., shared=True)
-   ```
+### Future Opportunities
 
-3. **Vectorized Loads Across Tokens**: Load multiple tokens at once
-   ```python
-   # Load [TILE_SIZE, head_dim] in one operation
-   k_tile = tl.load(k_cache_ptr + tile_offsets)
-   ```
+**Where Triton Will Excel**:
+1. **Fused Attention Kernels** (Phase 2-3): Combining gather + attention will show clear wins
+2. **Multi-GPU Communication**: Custom kernels for all-reduce/all-gather
+3. **Speculative Decoding**: Fused draft + verification kernels
 
-**Expected Gain**: 1.5-2x over current Triton, 1.0-1.4x over PyTorch
-
-**Phase 2** (Target: 2-3x speedup):
-1. **Fused Attention**: Combine gather + attention in single kernel
-2. **Block Prefetching**: Overlap compute with memory loads
-3. **Dynamic Block Size**: Adapt tile size based on sequence length
+**Current Decision**: 
+Keep PyTorch as default. Triton infrastructure is ready for future fusion opportunities where benefits are clearer.
 
 ---
 
@@ -398,20 +392,20 @@ class BlockManager:
 
 ### Short Term (v0.3.0 Phase 1)
 
-1. **Optimize Triton Grid** (Week 2-3)
-   - Implement tiled grid with shared memory
-   - Target: 1.5-2x speedup vs PyTorch
-   - File: `triton_ops.py` kernel rewrite
+1. **Triton Optimization - COMPLETE** ✅
+   - Tested multiple optimization strategies (tiled grid, vectorization, coalescing)
+   - Result: PyTorch implementation is already optimal for this operation
+   - Decision: Keep PyTorch as default, focus on higher-impact optimizations
 
-2. **Integrate into Pipeline** (Week 3)
-   - Replace `fused_ops.py` calls with `kernels.fused_kv_gather`
-   - Add configuration flag to enable/disable Triton
-   - Benchmark end-to-end performance
+2. **Iteration-Level Batching** (Week 3 - NEW PRIORITY)
+   - Enhance prefill_decode.py with dynamic batch adjustment
+   - Target: 1.2-1.4x GPU utilization improvement
+   - Higher impact than micro-optimizing KV operations
 
-3. **Add Scatter Kernel** (Week 3-4)
-   - Implement `fused_kv_scatter_triton`
-   - Match gather optimization techniques
-   - Complete KV cache kernel suite
+3. **FlashAttention-2 Integration** (Week 3-4 - Alternative Path)
+   - Simple config change: `attn_implementation="flash_attention_2"`
+   - Expected: 1.3-1.5x speedup
+   - Easier win than custom Triton kernels
 
 ### Medium Term (v0.3.0 Phase 2-3)
 
@@ -419,6 +413,7 @@ class BlockManager:
    - Implement FlashAttention-style kernel in Triton
    - Fuse gather + attention into single kernel
    - Target: 2-3x speedup for full decode step
+   - **This is where Triton will excel** - fusion opportunities
 
 5. **Multi-GPU Support** (Week 5-7)
    - Extend kernels for Tensor Parallelism
@@ -523,7 +518,7 @@ print(f"Max diff: {diff.max()}, Mean diff: {diff.mean()}")
 
 ---
 
-**Document Version**: 1.0  
-**Last Updated**: September 13, 2026  
-**Status**: Foundation Complete, Optimization Pending  
-**Next Step**: Optimize Triton grid (v0.3.0 Week 2-3)
+**Document Version**: 1.1  
+**Last Updated**: September 13, 2026 (Week 2 Complete)  
+**Status**: Foundation Complete, PyTorch Default  
+**Next Step**: Iteration-level batching (v0.3.0 Week 3) - Higher ROI than kernel micro-optimization

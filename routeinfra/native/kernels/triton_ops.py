@@ -56,13 +56,14 @@ if TRITON_AVAILABLE:
         out_stride_head,
         out_stride_token,
         out_stride_dim,
-        # Block size for Triton
+        # Triton block sizes
         BLOCK_SIZE_HEAD_DIM: tl.constexpr,
     ):
         """
-        Simplified fused KV gather kernel.
+        Simple vectorized KV gather kernel.
 
-        Each program processes one (head, token) pair and loads head_dim values.
+        Uses straightforward per-(head, token) parallelization with vectorized
+        dimension loads. Prioritizes correctness and simplicity.
 
         Grid: (num_heads, num_tokens)
         """
@@ -70,13 +71,14 @@ if TRITON_AVAILABLE:
         head_idx = tl.program_id(0)
         token_idx = tl.program_id(1)
 
+        # Guard against out of bounds
+        if head_idx >= num_heads or token_idx >= num_tokens:
+            return
+
         # Calculate which cache block this token belongs to
         block_idx_in_list = token_idx // block_size
         offset_in_block = token_idx % block_size
 
-        # Guard against out of bounds
-        if head_idx >= num_heads or token_idx >= num_tokens:
-            return
         if block_idx_in_list >= num_blocks_to_gather:
             return
 
@@ -98,7 +100,7 @@ if TRITON_AVAILABLE:
             head_idx * v_cache_stride_head
         )
 
-        # Load all dimensions for this (head, token) pair in chunks
+        # Vectorized load: process all head dimensions at once
         dims = tl.arange(0, BLOCK_SIZE_HEAD_DIM)
         dim_mask = dims < head_dim
 
@@ -190,10 +192,10 @@ def fused_kv_gather_triton(
         v_strides = v_layer.stride()
         out_strides = k_out.stride()
 
-        # Launch Triton kernel
+        # Launch Triton kernel with simple grid
         # Grid: (num_heads, num_tokens) - one program per (head, token) pair
-        # We'll use head_dim as the block size for vectorized loads
-        BLOCK_SIZE_HEAD_DIM = min(128, triton.next_power_of_2(head_size))
+        # Use larger BLOCK_SIZE_HEAD_DIM for better vectorization
+        BLOCK_SIZE_HEAD_DIM = triton.next_power_of_2(head_size)
 
         grid = (num_kv_heads, num_tokens)
 
