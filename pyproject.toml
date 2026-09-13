@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "routeinfra"
-version = "0.1.0"
+version = "0.2.0"
 description = "Open-source evidence-gated routing and execution infrastructure for LLM inference"
 readme = "README.md"
 license = {text = "Apache-2.0"}
@@ -12,7 +12,7 @@ requires-python = ">=3.10"
 authors = [{name = "RouteInfra Contributors"}]
 keywords = ["llm", "inference", "routing", "infrastructure", "routeinfra"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3",
