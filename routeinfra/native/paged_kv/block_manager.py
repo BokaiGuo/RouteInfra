@@ -16,6 +16,13 @@ from typing import Dict, List, Optional
 
 import torch
 
+# Import fused operations for optimized KV cache ops
+try:
+    from .fused_ops import fused_gather_kv
+    FUSED_OPS_AVAILABLE = True
+except ImportError:
+    FUSED_OPS_AVAILABLE = False
+
 
 class BlockState(str, Enum):
     """Block 状态。"""
@@ -157,19 +164,34 @@ class KVCacheBlockManager:
         num_tokens = num_tokens if num_tokens is not None else total
         num_tokens = min(num_tokens, total)
 
-        past = []
-        bid_t = torch.tensor(block_ids, device=self._k_cache.device, dtype=torch.long)
-        if bid_t.numel() == 0:
-            return None
-        for layer_idx in range(a.num_layers):
-            k_blocks = self._k_cache[layer_idx]  # [num_blocks, block_size, nh, hs]
-            v_blocks = self._v_cache[layer_idx]
-            k_gathered = k_blocks[bid_t].reshape(-1, a.num_kv_heads, a.head_size)[:num_tokens]
-            v_gathered = v_blocks[bid_t].reshape(-1, a.num_kv_heads, a.head_size)[:num_tokens]
-            # HF: [batch, num_heads, seq_len, head_dim]
-            k_gathered = k_gathered.permute(1, 0, 2).unsqueeze(0).expand(batch_size, -1, -1, -1)
-            v_gathered = v_gathered.permute(1, 0, 2).unsqueeze(0).expand(batch_size, -1, -1, -1)
-            past.append((k_gathered, v_gathered))
+        # Use fused ops if available for better performance
+        if FUSED_OPS_AVAILABLE:
+            past = fused_gather_kv(
+                k_cache=self._k_cache,
+                v_cache=self._v_cache,
+                block_ids=block_ids,
+                num_tokens=num_tokens,
+                batch_size=batch_size,
+                num_layers=a.num_layers,
+                num_kv_heads=a.num_kv_heads,
+                head_size=a.head_size,
+                block_size=a.block_size,
+            )
+        else:
+            # Fallback to original implementation
+            past = []
+            bid_t = torch.tensor(block_ids, device=self._k_cache.device, dtype=torch.long)
+            if bid_t.numel() == 0:
+                return None
+            for layer_idx in range(a.num_layers):
+                k_blocks = self._k_cache[layer_idx]  # [num_blocks, block_size, nh, hs]
+                v_blocks = self._v_cache[layer_idx]
+                k_gathered = k_blocks[bid_t].reshape(-1, a.num_kv_heads, a.head_size)[:num_tokens]
+                v_gathered = v_blocks[bid_t].reshape(-1, a.num_kv_heads, a.head_size)[:num_tokens]
+                # HF: [batch, num_heads, seq_len, head_dim]
+                k_gathered = k_gathered.permute(1, 0, 2).unsqueeze(0).expand(batch_size, -1, -1, -1)
+                v_gathered = v_gathered.permute(1, 0, 2).unsqueeze(0).expand(batch_size, -1, -1, -1)
+                past.append((k_gathered, v_gathered))
 
         # Transformers 4.53+ 需要 DynamicCache 对象
         try:
@@ -215,8 +237,9 @@ class KVCacheBlockManager:
             if layer_idx >= a.num_layers:
                 break
             # k,v: [batch, num_heads, seq_len, head_dim]
-            k = k[0].permute(1, 0, 2).contiguous()  # [seq_len, num_heads, head_dim]
-            v = v[0].permute(1, 0, 2).contiguous()
+            # Optimize: avoid redundant .contiguous() by using proper layout
+            k = k[0].permute(1, 0, 2)  # [seq_len, num_heads, head_dim] - removed .contiguous()
+            v = v[0].permute(1, 0, 2)  # [seq_len, num_heads, head_dim] - removed .contiguous()
             seq_len = k.shape[0]
             tokens_to_write = seq_len - start_idx
             if tokens_to_write <= 0:
