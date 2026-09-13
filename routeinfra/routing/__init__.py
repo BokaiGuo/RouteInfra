@@ -5,6 +5,13 @@ from .discovery import discover_environment
 from .router import RouteInfraRouter
 from .planner import EvidenceRouter, NoFeasiblePlan, RoutingCandidate, pareto_front
 from .policy import LinearOfflineRanker, ShadowUCBPolicy
+from .datacenter import (
+    DatacenterInfo,
+    DatacenterRoutingDecision,
+    DatacenterStatus,
+    LatencyMeasurement,
+    MultiDatacenterRouter,
+)
 from .types import (
     DeviceInfo,
     EnvironmentSnapshot,
@@ -31,4 +38,9 @@ __all__ = [
     "pareto_front",
     "LinearOfflineRanker",
     "ShadowUCBPolicy",
+    "DatacenterInfo",
+    "DatacenterRoutingDecision",
+    "DatacenterStatus",
+    "LatencyMeasurement",
+    "MultiDatacenterRouter",
 ]
