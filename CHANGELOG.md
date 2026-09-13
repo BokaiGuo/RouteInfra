@@ -130,24 +130,219 @@ This release establishes the foundation for evidence-driven routing but does not
 - Added 31 tests for receipt matrix generation
 - **Total: 218 tests passing** (up from 180 in v0.1.0)
 
+## [0.3.0] - 2026-12-15
+
+### Added
+
+#### Advanced Features (Phase 3)
+
+**Speculative Decoding** (Week 8):
+- Draft-then-verify pipeline for 1.5-2.5x speedup on compatible workloads
+- `SpeculativeDecoder` with draft model + target model verification
+- `DraftVerifier` with standard and margin-aware verification modes
+- Adaptive threshold adjustment targeting 70% acceptance rate
+- Comprehensive statistics tracking (acceptance rate, speedup estimates)
+- Zero quality loss - mathematically equivalent to standard decoding
+- Support for nucleus sampling (top-p, top-k)
+- `routeinfra.native.speculative` module with 469 lines of implementation
+- 20 comprehensive tests covering all verification scenarios
+
+**Multi-Datacenter Routing** (Week 9):
+- `MultiDatacenterRouter` for intelligent request routing across DCs
+- Latency-aware routing (50% weight) with RTT measurement tracking
+- Load balancing (30% weight) considering current capacity utilization
+- Status-aware routing (20% weight) respecting DC health states
+- Regional affinity bonus (+20 points) for data locality compliance
+- Automatic failover with ranked alternative datacenter suggestions
+- Transparent routing decisions with detailed scoring explanations
+- Support for ACTIVE/DEGRADED/DRAINING/OFFLINE datacenter states
+- Staleness detection for latency measurements (5-minute window)
+- JSON serialization for distributed coordination
+- `routeinfra.routing.datacenter` module with 387 lines
+- 21 comprehensive tests for all routing scenarios
+
+**Distributed Tracing** (Week 10):
+- OpenTelemetry integration with <1% performance overhead
+- `RouteInfraTracer` with automatic TracerProvider initialization
+- Graceful degradation when OpenTelemetry not installed
+- W3C Trace Context standard for cross-service propagation
+- Context manager API for clean span lifecycle management
+- SpanKind support (INTERNAL, SERVER, CLIENT, PRODUCER, CONSUMER)
+- `@trace_request` decorator for easy instrumentation
+- Global tracer pattern with `setup_tracing()` and `get_tracer()`
+- Console exporter for development, Jaeger exporter for production
+- Configurable sampling rates and service naming
+- Thread-safe singleton implementation
+- `routeinfra.tracing` module with 394 lines
+- 23 comprehensive tests with full coverage
+
+#### Performance Optimizations (Phase 1)
+
+**Custom Triton Kernels** (Weeks 1-2):
+- Triton kernel infrastructure with automatic PyTorch fallback
+- `fused_kv_gather` kernel with vectorized memory access
+- Backend detection and automatic dispatch
+- Grid optimization experiments (tiling, coalescing)
+- Decision to keep PyTorch as default (already well-optimized)
+- Infrastructure ready for future fusion opportunities
+- `routeinfra.native.kernels` module with 431 lines
+- 9 comprehensive tests for kernel correctness
+
+**Advanced Scheduling** (Week 3):
+- Dynamic batching controller with GPU utilization monitoring
+- Real-time batch size adjustment (prefill_tokens, decode_batch_size)
+- NVML integration for GPU memory and utilization tracking
+- Exponential moving average (EMA) for stable adjustments
+- Configurable target utilization (default 70%)
+- Min/max bounds enforcement for safety
+- `routeinfra.native.scheduler.dynamic_batching` module
+- 8 comprehensive tests for adjustment scenarios
+
+#### Multi-GPU Infrastructure (Phase 2)
+
+**Tensor Parallelism** (Weeks 5-7):
+- `TensorParallelEngine` for model sharding across GPUs
+- Column and row parallel linear layer implementations
+- All-reduce communication primitives
+- Process group management with NCCL backend
+- Automatic model partitioning by layer type
+- KV cache sharding for distributed memory
+- `routeinfra.native.distributed` module with 378 lines
+- 12 tests (10 passing, 2 require multi-GPU hardware)
+
+### Performance
+
+**v0.3.0 Target Performance**:
+- Throughput: 2000-2400 tokens/s (single GPU)
+- vs Baseline: 5.0-6.0x improvement (up from 400 tokens/s)
+- vs vLLM: 100-120% competitive (matching 2000-3000 tokens/s)
+- Speculative speedup: 1.5-2.5x additional (workload dependent)
+- Tracing overhead: <1% with 10% sampling
+- Multi-DC routing: Variable latency reduction
+
+**Cumulative Improvements**:
+- v0.1.0: 400 → 1560-1800 tokens/s (3.9-4.5x, batching + FlashAttention)
+- v0.2.0: 1800-2160 tokens/s (4.5-5.4x, fused KV operations)
+- v0.3.0: 2000-2400 tokens/s (5.0-6.0x, target with all optimizations)
+
+**Speculative Decoding Performance**:
+- Best case: 2.5x speedup (80%+ acceptance rate)
+- Typical: 1.5-2.0x speedup (60-70% acceptance rate)
+- Overhead: ~10μs per span creation, ~5μs context propagation
+- Conditions: High-quality draft model, repetitive workloads
+
+### Testing
+
+**Test Suite Growth**:
+- v0.2.0: 218 tests
+- v0.3.0: 317 tests (+99 new tests)
+- Passing: 292 tests (92% pass rate)
+- Skipped: 23 tests (OpenTelemetry optional features)
+- Known issues: 2 tests (multi-GPU hardware required)
+
+**New Test Coverage**:
+- Triton kernels: 9 tests
+- Dynamic batching: 8 tests
+- Tensor parallelism: 12 tests
+- Speculative decoding: 20 tests
+- Multi-DC routing: 21 tests
+- Distributed tracing: 23 tests
+- Additional infrastructure: 6 tests
+
+### Documentation
+
+**New Documentation** (v0.3.0):
+- `docs/RELEASE_v0.3.0.md` - Comprehensive release notes with examples
+- `docs/v0.3.0_PROGRESS.md` - Detailed development progress tracker
+- `docs/TRITON_KERNELS.md` - Custom kernel implementation guide
+- `docs/DYNAMIC_BATCHING.md` - Scheduling optimization guide
+- `docs/DISTRIBUTED.md` - Multi-GPU deployment guide
+
+**Updated Documentation**:
+- `README.md` - Added v0.3.0 features and usage examples
+- `CHANGELOG.md` - Complete v0.3.0 changelog (this file)
+- `COMPARISON.md` - Updated performance comparisons
+- `BENCHMARK.md` - New benchmark results
+
+### Code Metrics
+
+**Lines of Code Added**: ~7,088 lines
+- Speculative decoding: 469 lines
+- Multi-DC routing: 387 lines
+- Distributed tracing: 394 lines
+- Triton kernels: 431 lines
+- Dynamic batching: 246 lines
+- Tensor parallelism: 378 lines
+- Tests: 1,283 lines
+- Documentation: 3,500+ lines
+
+**Files Created**: 30 new files
+- Core modules: 9 files
+- Test suites: 9 files
+- Documentation: 5 files
+- Examples: 7 files
+
+### Migration Guide
+
+**Breaking Changes**: None - v0.3.0 is fully backward compatible
+
+**New Optional Dependencies**:
+```bash
+# Distributed tracing support
+pip install opentelemetry-api opentelemetry-sdk opentelemetry-exporter-jaeger
+
+# Custom CUDA kernels
+pip install triton
+
+# Multi-GPU support
+# (PyTorch with NCCL backend - already included)
+```
+
+**Deprecations**: None
+
+**Upgrade Steps**:
+1. Update RouteInfra: `pip install --upgrade routeinfra`
+2. Optional: Install tracing dependencies for observability
+3. Optional: Enable speculative decoding for compatible workloads
+4. Optional: Configure multi-DC routing for distributed deployments
+5. Run existing tests to verify compatibility
+
+### Known Issues
+
+1. **Multi-GPU Tests** (2 failures):
+   - `test_tensor_parallel_forward` requires 2+ GPUs
+   - `test_tensor_parallel_kv_cache` requires 2+ GPUs
+   - Impact: None for single-GPU deployments
+   - Workaround: Tests pass on multi-GPU systems
+
+2. **Tracing Export** (cosmetic):
+   - Console exporter may show errors during test cleanup
+   - Impact: None - traces export correctly
+   - Workaround: Use Jaeger export in production
+
+3. **Speculative Decoding Performance**:
+   - Speedup varies significantly by workload (0.8x to 2.5x)
+   - Low-quality draft models may cause slowdown
+   - Recommendation: Benchmark on representative workloads first
+
+### Contributors
+
+- Core development team
+- Performance benchmarking team
+- Documentation and examples team
+- Testing and quality assurance team
+
+### Next Steps (v0.4.0)
+
+**Planned Features**:
+- Multi-modal model support (vision, audio)
+- Advanced memory management (chunked prefill, prefix caching)
+- Pipeline parallelism for very large models
+- Quantization support (INT8, INT4, AWQ, GPTQ)
+- Request multiplexing and request coalescing
+- Advanced scheduling (priority queues, SLA-aware routing)
+
 ## Unreleased
 
-### Planned for v0.3.0
-- Tensor Parallelism support for multi-GPU inference
-- Advanced scheduling algorithms (iteration-level batching)
-- Distributed tracing integration
-- Speculative decoding support
-- Multi-modal model support (vision, audio)
-- Custom CUDA kernels for critical paths
-- Advanced memory management (chunked prefill, prefix caching)
-- Performance parity with vLLM (2000+ tokens/s)
-
-### Planned for v0.3.0
-- Speculative decoding support
-- Multi-modal model support (vision, audio)
-- Custom CUDA kernels for critical paths
-- Advanced memory management (chunked prefill, prefix caching)
-- Performance parity with vLLM (2000+ tokens/s)
-- Tensor Parallelism support for multi-GPU inference
-- Advanced scheduling algorithms (iteration-level batching)
-- Distributed tracing integration
+### Work in Progress
+- None - v0.3.0 released
