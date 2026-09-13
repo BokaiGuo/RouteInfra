@@ -275,14 +275,21 @@ pytest tests/ --cov=routeinfra --cov-report=html
 - ✅ Production-ready observability
 - ✅ 218 tests passing
 
-### v0.3.0 (Target: 2026-12-15) - Scale & Advanced Features
+### v0.3.0 (In Progress, Target: 2026-12-15) - Scale & Advanced Features
 
-- [ ] Tensor Parallelism for multi-GPU
-- [ ] Speculative decoding
-- [ ] Custom CUDA kernels
-- [ ] Performance parity with vLLM (2000+ tokens/s)
-- [ ] Multi-datacenter routing
+**Phase 1: Performance Parity (Weeks 1-4)** - In Progress
+- [x] Custom Triton kernel infrastructure (foundation complete)
+- [ ] Optimized Triton kernels (1.8-2.2x target)
 - [ ] Advanced scheduling (iteration-level batching)
+- [ ] Performance parity with vLLM (2000+ tokens/s)
+
+**Phase 2: Multi-GPU Scale (Weeks 5-7)**
+- [ ] Tensor Parallelism for multi-GPU
+- [ ] 4-GPU and 8-GPU testing
+
+**Phase 3: Advanced Features (Weeks 8-10)**
+- [ ] Speculative decoding
+- [ ] Multi-datacenter routing
 - [ ] Distributed tracing integration
 
 ---
