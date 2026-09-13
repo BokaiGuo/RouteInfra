@@ -158,15 +158,17 @@ class DynamicBatchingController:
         Returns:
             True if adjustment was made, False otherwise
         """
-        if not self.should_adjust():
-            return False
-
+        # Always collect samples first
         metrics = self.get_gpu_utilization()
         if metrics is None:
             # No GPU monitoring available, keep current config
             return False
 
         self.update_utilization_avg(metrics)
+
+        # Check if we should adjust based on time and sample count
+        if not self.should_adjust():
+            return False
 
         # Check if we're in the target range
         util_low = self.target_util - self.tolerance
