@@ -52,6 +52,12 @@ def init_distributed(
     if init_method is None:
         init_method = os.environ.get("INIT_METHOD", "env://")
 
+    # Explicit single-process mode is an override of launcher environment.
+    # A stale RANK from torchrun must not leak into process-global state.
+    if world_size == 1:
+        rank = 0
+        local_rank = 0
+
     # Store global state
     _WORLD_SIZE = world_size
     _RANK = rank

@@ -22,9 +22,10 @@ if TYPE_CHECKING:
 
 def _get_amp_ctx(use_amp: bool):
     """获取 AMP 上下文。"""
+    from contextlib import nullcontext
     if not use_amp or not __import__("torch").cuda.is_available():
-        from contextlib import nullcontext
         return nullcontext()
+    return nullcontext()
 
 
 def _move_kv_value(value: Any, *, device: Any, dtype: Any) -> Any:

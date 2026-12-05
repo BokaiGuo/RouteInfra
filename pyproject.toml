@@ -34,6 +34,14 @@ controller = ["fastapi>=0.100.0", "uvicorn>=0.22.0", "redis>=5.0.0"]
 postgres = ["psycopg[binary]>=3.1.0"]
 kubernetes = ["kubernetes>=28.1.0"]
 flash-attn = ["flash-attn>=2.0.0"]
+research = ["z3-solver>=4.13.0"]
+research-train = [
+    "datasets>=3.0.0",
+    "trl>=0.15.0",
+    "peft>=0.14.0",
+    "accelerate>=1.2.0",
+]
+research-viz = ["matplotlib>=3.7.0"]
 dev = ["pytest>=7.4.0", "flake8>=6.0.0"]
 
 [project.scripts]
@@ -54,6 +62,10 @@ routeinfra-agent = "routeinfra.commands.agent:main"
 routeinfra-doctor = "routeinfra.commands.doctor:main"
 routeinfra-generate-receipt = "routeinfra.commands.generate_receipt:main"
 routeinfra-generate-receipt-matrix = "scripts.generate_receipt_matrix:main"
+routeinfra-evolve = "routeinfra.research.performance_evolution.cli:main"
+routeinfra-evolve-scale = "routeinfra.research.performance_evolution.scaling:main"
+routeinfra-evolve-sft = "routeinfra.research.performance_evolution.training:main"
+routeinfra-evolve-figures = "routeinfra.research.performance_evolution.figures:main"
 
 [tool.setuptools.packages.find]
 where = ["."]

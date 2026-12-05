@@ -25,7 +25,9 @@ class TestDynamicBatchingController:
 
     def test_gpu_utilization_tracking(self):
         """Test GPU utilization tracking."""
-        with patch('pynvml.nvmlDeviceGetUtilizationRates') as mock_util, \
+        with patch('pynvml.nvmlInit'), \
+             patch('pynvml.nvmlDeviceGetHandleByIndex', return_value=object()), \
+             patch('pynvml.nvmlDeviceGetUtilizationRates') as mock_util, \
              patch('pynvml.nvmlDeviceGetMemoryInfo') as mock_mem:
             mock_util.return_value = Mock(gpu=75, memory=60)
             mock_mem.return_value = Mock(used=8 * 1024 * 1024 * 1024, total=16 * 1024 * 1024 * 1024)

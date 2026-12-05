@@ -374,10 +374,16 @@ class PrefillDecodeEngine:
             for i, seq_len in enumerate(request_num_tokens):
                 attention_mask[i, -(seq_len + 1):] = 1
 
+            # 将 tuple 转换为 DynamicCache
+            from transformers import DynamicCache
+            cache = DynamicCache()
+            for layer_idx, layer_kv in enumerate(merged_past_kvs):
+                cache.update(layer_kv[0], layer_kv[1], layer_idx=layer_idx)
+
             with torch.inference_mode():
                 out = self.model(
                     input_ids=inp,
-                    past_key_values=tuple(merged_past_kvs),
+                    past_key_values=cache,
                     attention_mask=attention_mask,
                     use_cache=True
                 )

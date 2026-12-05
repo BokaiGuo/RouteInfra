@@ -201,7 +201,7 @@ def _heartbeat_loop(controller: str, node_id: str, endpoint: str, logger: loggin
             )
             with opener.open(request, timeout=5.0):
                 pass
-            logger.debug(f"Heartbeat sent successfully")
+            logger.debug("Heartbeat sent successfully")
         except Exception as e:
             logger.warning(f"Heartbeat failed: {e}")
 

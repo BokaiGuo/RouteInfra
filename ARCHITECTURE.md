@@ -1,5 +1,60 @@
 # RouteInfra Architecture
 
+## Program Kernel Direction
+
+The frontier inference framework increasingly looks less like a faster
+`model.generate()` implementation and more like a distributed operating system
+for LLM programs. RouteInfra's current request-level control plane is therefore
+the substrate for a program-level control loop.
+
+The target scheduling object is a `ProgramContinuation`: the next safe phase of
+a stateful LLM workflow plus the state, authority, causal metadata, and recovery
+policy needed to resume it.
+
+```text
+ProgramIR phase graph
+  -> legal successor continuation
+  -> required state + residency rights
+  -> verified ExecutionComposition
+  -> compute/state placement
+  -> signed short-lived ContinuationPlan
+  -> execute to the next safe point
+  -> ContinuationReceipt / WorkflowReceipt
+```
+
+ProgramIR and RouteIR are intentionally separate. ProgramIR owns workflow
+control flow, tool futures, side effects, capabilities, safe points, and
+checkpoint semantics. RouteIR continues to own one model execution graph,
+operator lowering, KV layout, collectives, memory planning, and device-specific
+profiles. They meet only at a continuation safe point; RouteInfra does not hot
+switch an engine, kernel, scheduler, or KV layout at an arbitrary token
+boundary.
+
+The complete target contracts, safety model, differentiation, and evidence
+boundary are defined in
+[`docs/PROGRAM_OS_VISION.md`](docs/PROGRAM_OS_VISION.md). Delivery gates are in
+[`ROADMAP.md`](ROADMAP.md). These sections describe a target architecture; the
+current verified/experimental boundary remains authoritative in
+[`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md).
+
+## Verified Performance Evolution Research
+
+The HPC LLM+ReAct research is a distinct but connected workstream: SWE context
+locates and constrains an optimization target; RouteIR and existing kernel
+autotuning provide the execution representation where applicable; a scoped
+symbolic oracle returns proof outcomes/counterexamples; the existing benchmark
+and evidence stack supplies hardware measurements; and a quality-diversity
+search archive preserves non-monotonic candidates.
+
+This is not implemented as a general-purpose coding agent today. The research
+proposal, source-to-IR/TCB limitations, evaluation funnel, and falsifiable
+experiments are specified in
+[`docs/DUAL_ORACLE_RESEARCH_PROPOSAL.md`](docs/DUAL_ORACLE_RESEARCH_PROPOSAL.md).
+Do not conflate `routeinfra/core/optimization` (inference graph optimization)
+with the new performance-evolution search module. The latter must compose with
+the former through explicit candidate/evidence interfaces and must not fork
+RouteIR, `KernelAutotuner`, benchmark provenance, or capability receipts.
+
 ## Control and Data Planes
 
 ```text

@@ -1,13 +1,36 @@
 # RouteInfra
 
-**Evidence-Driven LLM Inference Routing Infrastructure**
+**Evidence-Gated Execution and State Placement for LLM Programs**
 
 [![Tests](https://img.shields.io/badge/tests-292%20passing-brightgreen)](tests/)
 [![Version](https://img.shields.io/badge/version-0.3.0-blue)](docs/RELEASE_v0.3.0.md)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue)](pyproject.toml)
 
-RouteInfra is a routing layer that intelligently selects and orchestrates inference engines (vLLM, SGLang, Ollama, FusionInfer) based on **verified capabilities** and **SLO constraints**, not just engine claims.
+RouteInfra is an open-source, self-hosted control plane evolving toward a
+**distributed operating system for stateful LLM programs**. It jointly reasons
+about models, execution compositions, devices, KV/state locality, topology, and
+SLOs under expiring evidence—not component declarations alone.
+
+RouteInfra 正在从证据驱动的 request/composition router 演进为面向有状态
+**LLM programs** 的分布式执行内核：联合放置下一段计算及其可恢复状态。
+
+The current implemented foundation is request-level evidence routing,
+component composition, RouteIR, and the FusionInfer research backend. ProgramIR,
+continuation checkpoint/resume, Semantic DMA, and workflow-level receipts are
+roadmap capabilities, not current production claims. See the
+[Program OS vision](docs/PROGRAM_OS_VISION.md) and [roadmap](ROADMAP.md).
+
+RouteInfra also preserves a research track for **LLM-guided verified
+performance evolution**: Profile-Guided ReAct, symbolic counterexample feedback,
+measured performance feedback, and non-monotonic candidate search, built by reusing the
+existing RouteIR, kernel autotuning, benchmark, and evidence surfaces. An
+executable local harness now connects candidate artifacts, isolated build and
+test commands, MLIR/Z3 checks, baseline profiling, and ReAct search. Its exact
+scope and proof/measurement limits are documented in the
+[harness guide](docs/PERFORMANCE_EVOLUTION_HARNESS.md) and
+[Dual-Oracle research proposal](docs/DUAL_ORACLE_RESEARCH_PROPOSAL.md). This is
+not yet a general-purpose HPC coding agent or a production capability.
 
 ---
 
@@ -217,6 +240,11 @@ Built-in inference engine with:
 ### Essential Reading
 
 - **[QUICKSTART.md](QUICKSTART.md)** - 5-minute getting started guide
+- **[ARCHITECTURE.md](ARCHITECTURE.md)** - Current architecture and target program kernel
+- **[docs/PROGRAM_OS_VISION.md](docs/PROGRAM_OS_VISION.md)** - LLM Program OS thesis, contracts, and evidence boundary
+- **[docs/DUAL_ORACLE_RESEARCH_PROPOSAL.md](docs/DUAL_ORACLE_RESEARCH_PROPOSAL.md)** - Original insight, dual-oracle method, formal/SWE bridge, experiments, and roadmap
+- **[docs/PERFORMANCE_EVOLUTION_HARNESS.md](docs/PERFORMANCE_EVOLUTION_HARNESS.md)** - Run candidate build, verifier, baseline, and profile stages locally
+- **[ROADMAP.md](ROADMAP.md)** - Evidence-gated delivery stages
 - **[RELEASE_v0.2.0.md](RELEASE_v0.2.0.md)** - Complete v0.2.0 release summary
 - **[RELEASE_v0.1.0.md](RELEASE_v0.1.0.md)** - v0.1.0 foundation release
 - **[CHANGELOG.md](CHANGELOG.md)** - Version history and roadmap

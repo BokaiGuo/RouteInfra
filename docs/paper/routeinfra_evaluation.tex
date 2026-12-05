@@ -1,0 +1,139 @@
+\section{Evaluation and Experimental Setup}
+\label{sec:orchestration-eval}
+
+% Plan: State the research question and assign a distinct role to each evaluation layer.
+We evaluate whether measured feedback improves the next orchestration
+decision under a fixed experiment budget, and whether the resulting policy
+recovers its decision and transition costs on unseen workflows. The unit
+of adaptation is an authorized execution action, not a generated kernel
+or an unconstrained edit to the serving engine. We separate four evaluation
+layers: a paired CUDA Graph mechanism study, an agentic serving intervention,
+an external standardized replay, and an operator-level reference. Only the
+serving intervention estimates workflow-level feedback utility.
+
+\subsection{Workloads and Reproduction}
+
+% Plan: Define the serving workload, provenance, replay behavior, and fallback.
+\paragraph{Primary serving intervention.}
+We use complete agent/tool dependency graphs rather than isolated requests.
+XPerf~\cite{xperf} is the target trace source, conditional on obtaining
+versioned code and redistributable or otherwise authorized traces. Where
+those artifacts are unavailable, a RouteInfra replay imports independently
+sourced, versioned workloads under the same intervention protocol; we report
+this cohort separately and do not represent it as an XPerf reproduction.
+Root requests are released on an open-loop clock; dependent stages become
+eligible only after their declared predecessors and recorded tool delays.
+We freeze the source and workload versions, tokenizer and template, model
+weights and sampling, hardware quota, engine version, initial cache state,
+action menu, and SLOs. We split by workflow family before calibration.
+Recorded-control-flow replay and checked live generation form separate
+cohorts: output forcing, where supported, controls workload variation but
+does not measure agent task correctness.
+
+% Plan: Distinguish a single-engine primary contrast from cross-engine replication.
+\paragraph{Serving system.}
+The initial comparison holds vLLM, the model, the GPU allocation, and the
+operator implementation fixed. We vary one supported orchestration action at
+a time, such as changing a Graph dispatch or a cache residency policy.
+A second cohort can use SGLang with an equivalent action where available;
+otherwise we report a replication with a different action menu, not a
+paired engine comparison. The runner records scheduled release, driver
+injection, stream events, tool waits, errors, and completion, together with
+engine and GPU measurements where attribution is available. Missing phase
+signals are not inferred from aggregate latency. An independent confirmation
+rebuilds the selected plan in a clean process before running a held-out
+workflow; prior warm state cannot transfer across arms.
+
+% Plan: Explain why the paired microbenchmark detects a decision opportunity.
+\paragraph{CUDA Graph mechanism study.}
+With Flash Attention fixed, each trace family pairs clustered and interleaved
+orders with the same shape frequencies, arrival schedule, workload size, and
+per-shape input sets. Under a fixed memory and residency budget, the orders
+can differ in the cost and amortization of capture, eviction, and recapture.
+We measure complete traces, including eager fallback, using balanced run
+order and a separate producer process. Eager/eager sham runs characterize
+timing resolution; positive, compliant but unprofitable, and SLO-violating
+actions are distinct. We select thresholds on calibration families and retain
+all confirmation families, including those without a measurable reversal.
+
+% Plan: Specify what each external benchmark does and does not establish.
+\paragraph{External and operator validation.}
+MLPerf Inference v6.1 Edge Agentic~\cite{mlperf61} supplies a standardized
+recorded coding-trajectory workload with its prescribed performance and
+accuracy procedures. We distinguish the unmodified reference track from
+RouteInfra interventions on the same inputs. FlashInfer-Bench~\cite{flashinferbench}
+provides a separate operator-level correctness and latency comparison on
+serving-derived workloads. Neither result substitutes for the primary
+workflow-level comparison, and we do not pool their metrics.
+
+\subsection{Decision Interventions and Controls}
+
+% Plan: Separate the information estimand from the operational policy estimand.
+The information experiment replays the same decision point with the same
+parent plan, history, first probe, model, call limit, output cap, and action
+menu. Both arms pay for the first probe. The visible arm receives the
+measured receipt; the blind arm receives token-matched neutral content. A
+scalar-only arm receives the same end-to-end result without the phase-level
+breakdown, isolating the incremental value of attribution. Every planner
+records a proposed next action, a testable hypothesis and a reversal
+condition before feedback is disclosed, then chooses one authorized action
+or stops. We audit whether the decision changed, whether the cited evidence
+supports the change, and whether independent measurements support the
+revised decision. We do not infer memorization or mechanistic understanding
+directly from model outputs.
+
+% Plan: Give non-LLM comparators equal resources and separate them from forced-probe arms.
+The operational experiment compares the incumbent, a static prior-only LLM
+configuration, a calibrated non-LLM controller, and a feedback-aware LLM
+planner under a common wall-clock budget. Unlike the information experiment,
+these policies choose whether to purchase a measurement at all. The
+non-LLM controller receives the same available signals and action scope;
+all policies, including the incumbent, share the same deployment checks.
+We do not change validation strength when ablating feedback. We record
+timeouts, invalid proposals, missed opportunities, and failed transitions;
+no arm gains from omitting its failed decisions.
+
+% Plan: Distinguish static resource reasoning, measured validity, and causal evidence.
+Before replay, a deterministic checker enforces permitted changes, version
+compatibility, and conservative per-device resource constraints. A necessary
+memory lower bound that exceeds capacity can prove infeasibility; an upper
+bound that exceeds capacity cannot establish inevitable OOM. During
+confirmation, measured SLO and memory limits and workload correctness are
+hard gates. Phase-level measurements motivate testable explanations; causal
+attribution requires a matched intervention, such as changing capture policy
+without changing the operator. For sampled outputs, a separate quality
+protocol is needed to support any claim about distribution preservation.
+
+\subsection{Outcomes and Statistical Analysis}
+
+% Plan: Define unit-consistent service utility and prevent double counting.
+At a fixed service horizon and resource quota, let $W_\pi$ be the sum of
+preregistered values of completed workflows that meet the per-workflow
+criteria under policy $\pi$. We report absolute compliant goodput as well
+as incremental utility relative to the incumbent $\pi_0$:
+\begin{equation}
+\Delta U_\pi = W_\pi - W_{\pi_0}
+  - \sum_{k \in \{\mathrm{probe},\mathrm{plan},\mathrm{transition}\}}
+        \lambda_k (C_{\pi,k} - C_{\pi_0,k}).
+\end{equation}
+Weights map resource costs to the same utility unit and are fixed before
+evaluation; unconverted GPU-seconds, model time and tokens, and downtime
+are reported separately. Capture or downtime already charged through
+reduced completions is not charged twice as lost service. We report
+research-only remeasurement separately from costs that a deployed policy
+would incur. Aggregate correctness and tail-SLO violations still trigger
+hard rejection; compliant goodput cannot compensate for a failed gate.
+
+% Plan: Define co-reported service outcomes and family-level inference.
+The primary contrast is the paired difference in held-out net utility
+between visible and blind feedback. The budget-matched contrast against
+the non-LLM controller tests the separate value of deploying an LLM
+planner. Secondary outcomes include workflow completion and success,
+TTFT and TPOT where observable, peak per-device memory, first profitable
+change and its decision cost, and the rates of wrong switches and wrong
+stops. Estimation and uncertainty use entire workflow or shape families as
+paired blocks; requests and timing replicates within a family do not add
+independent units. We report coverage, unresolved families, and sensitivity
+to cost weights. The four layers test different claims: no kernel speedup
+or standardized benchmark score is counted as evidence that feedback
+improves orchestration.
