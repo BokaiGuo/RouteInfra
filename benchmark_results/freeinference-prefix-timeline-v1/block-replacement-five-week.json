@@ -1,0 +1,1598 @@
+{
+  "model": "flat-block-lru-and-lfu-sensitivity-model",
+  "privacy": {
+    "block_ids_emitted": false,
+    "model_and_provider_labels_emitted": false,
+    "raw_prompts_emitted": false,
+    "session_or_account_ids_emitted": false
+  },
+  "schema_version": "routeinfra.freeinference-flat-block-replacement-replay.v1",
+  "weeks": [
+    {
+      "capacity_sweep": [
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 177,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 1391,
+              "modeled_prefix_hit_fraction": 0.8871173469387755,
+              "modeled_shared_prefix_hit_blocks": 1391,
+              "modeled_shared_prefix_hit_fraction": 1.0,
+              "prefix_hit_requests": 7,
+              "prompt_blocks": 1568,
+              "requests": 7,
+              "shared_prefix_candidate_blocks": 1391,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": 0.0
+            },
+            "user": {
+              "evicted_blocks": 815,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 844,
+              "modeled_prefix_hit_fraction": 0.44073107049608357,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 4,
+              "prompt_blocks": 1915,
+              "requests": 9,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 256,
+          "capacity_blocks": 256,
+          "capacity_tokens": 4096,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lru",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 1391,
+            "modeled_shared_prefix_miss_blocks": 0,
+            "shared_prefix_candidate_blocks": 1391,
+            "workflow_clusters": 4,
+            "workflow_clusters_with_candidate_shared_prefix": 4,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 0
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 144,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 1391,
+              "modeled_prefix_hit_fraction": 0.8871173469387755,
+              "modeled_shared_prefix_hit_blocks": 1391,
+              "modeled_shared_prefix_hit_fraction": 1.0,
+              "prefix_hit_requests": 7,
+              "prompt_blocks": 1568,
+              "requests": 7,
+              "shared_prefix_candidate_blocks": 1391,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": 0.0
+            },
+            "user": {
+              "evicted_blocks": 592,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 844,
+              "modeled_prefix_hit_fraction": 0.44073107049608357,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 4,
+              "prompt_blocks": 1915,
+              "requests": 9,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 512,
+          "capacity_blocks": 512,
+          "capacity_tokens": 8192,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lru",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 1391,
+            "modeled_shared_prefix_miss_blocks": 0,
+            "shared_prefix_candidate_blocks": 1391,
+            "workflow_clusters": 4,
+            "workflow_clusters_with_candidate_shared_prefix": 4,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 0
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 7,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 1391,
+              "modeled_prefix_hit_fraction": 0.8871173469387755,
+              "modeled_shared_prefix_hit_blocks": 1391,
+              "modeled_shared_prefix_hit_fraction": 1.0,
+              "prefix_hit_requests": 7,
+              "prompt_blocks": 1568,
+              "requests": 7,
+              "shared_prefix_candidate_blocks": 1391,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": 0.0
+            },
+            "user": {
+              "evicted_blocks": 217,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 844,
+              "modeled_prefix_hit_fraction": 0.44073107049608357,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 4,
+              "prompt_blocks": 1915,
+              "requests": 9,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 1024,
+          "capacity_blocks": 1024,
+          "capacity_tokens": 16384,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lru",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 1391,
+            "modeled_shared_prefix_miss_blocks": 0,
+            "shared_prefix_candidate_blocks": 1391,
+            "workflow_clusters": 4,
+            "workflow_clusters_with_candidate_shared_prefix": 4,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 0
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 1568,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 0,
+              "modeled_prefix_hit_fraction": 0.0,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": 0.0,
+              "prefix_hit_requests": 0,
+              "prompt_blocks": 1568,
+              "requests": 7,
+              "shared_prefix_candidate_blocks": 1391,
+              "shared_prefix_miss_blocks": 1391,
+              "shared_prefix_miss_fraction": 1.0
+            },
+            "user": {
+              "evicted_blocks": 1422,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 237,
+              "modeled_prefix_hit_fraction": 0.1237597911227154,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 1,
+              "prompt_blocks": 1915,
+              "requests": 9,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 256,
+          "capacity_blocks": 256,
+          "capacity_tokens": 4096,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lfu",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 0,
+            "modeled_shared_prefix_miss_blocks": 1391,
+            "shared_prefix_candidate_blocks": 1391,
+            "workflow_clusters": 4,
+            "workflow_clusters_with_candidate_shared_prefix": 4,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 4
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 1322,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 213,
+              "modeled_prefix_hit_fraction": 0.13584183673469388,
+              "modeled_shared_prefix_hit_blocks": 213,
+              "modeled_shared_prefix_hit_fraction": 0.1531272465851905,
+              "prefix_hit_requests": 1,
+              "prompt_blocks": 1568,
+              "requests": 7,
+              "shared_prefix_candidate_blocks": 1391,
+              "shared_prefix_miss_blocks": 1178,
+              "shared_prefix_miss_fraction": 0.8468727534148095
+            },
+            "user": {
+              "evicted_blocks": 794,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 642,
+              "modeled_prefix_hit_fraction": 0.3352480417754569,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 3,
+              "prompt_blocks": 1915,
+              "requests": 9,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 512,
+          "capacity_blocks": 512,
+          "capacity_tokens": 8192,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lfu",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 213,
+            "modeled_shared_prefix_miss_blocks": 1178,
+            "shared_prefix_candidate_blocks": 1391,
+            "workflow_clusters": 4,
+            "workflow_clusters_with_candidate_shared_prefix": 4,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 3
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 236,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 1162,
+              "modeled_prefix_hit_fraction": 0.7410714285714286,
+              "modeled_shared_prefix_hit_blocks": 1162,
+              "modeled_shared_prefix_hit_fraction": 0.8353702372393961,
+              "prefix_hit_requests": 6,
+              "prompt_blocks": 1568,
+              "requests": 7,
+              "shared_prefix_candidate_blocks": 1391,
+              "shared_prefix_miss_blocks": 229,
+              "shared_prefix_miss_fraction": 0.16462976276060387
+            },
+            "user": {
+              "evicted_blocks": 217,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 844,
+              "modeled_prefix_hit_fraction": 0.44073107049608357,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 4,
+              "prompt_blocks": 1915,
+              "requests": 9,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 1024,
+          "capacity_blocks": 1024,
+          "capacity_tokens": 16384,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lfu",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 1162,
+            "modeled_shared_prefix_miss_blocks": 229,
+            "shared_prefix_candidate_blocks": 1391,
+            "workflow_clusters": 4,
+            "workflow_clusters_with_candidate_shared_prefix": 4,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 1
+          }
+        }
+      ],
+      "inferential_limits": {
+        "actual_cache_hits_or_evictions_observed": false,
+        "latency_or_profit_inferred": false,
+        "reason": "This flat-block LRU abstracts block-level request starts/completions. SGLang 0.5.3.post1 uses radix-tree leaf eviction and runtime lock references; the public trace has no scheduler admission timestamps or lock-state events.",
+        "sglang_cache_policy_reproduced": false
+      },
+      "model_only_replay": true,
+      "policy_sensitivity": {
+        "by_capacity_tokens": {
+          "16384": {
+            "tool_hit_request_opportunities_lfu_minus_lru": -1,
+            "tool_modeled_hit_blocks_lfu_minus_lru": -229
+          },
+          "4096": {
+            "tool_hit_request_opportunities_lfu_minus_lru": -7,
+            "tool_modeled_hit_blocks_lfu_minus_lru": -1391
+          },
+          "8192": {
+            "tool_hit_request_opportunities_lfu_minus_lru": -6,
+            "tool_modeled_hit_blocks_lfu_minus_lru": -1178
+          }
+        },
+        "interpretation": "modeled block-hit differences only; not latency, cost, or deployment gain"
+      },
+      "scope": {
+        "account_scoped_cache_namespace": true,
+        "all_requests": 10738,
+        "dataset_revision": "8e19f778bea4574b727df4f3b6f3faf598fa3dd4",
+        "eligible_source_sha256": "6772d28dee9df407dac2064cf5758a481baf1b8576600965a8cbf47266844d90",
+        "max_prompt_tokens": 4096,
+        "model_and_provider_labels_emitted": false,
+        "model_provider_pairs_in_selected_scope": 2,
+        "requests_under_context_limit": 16,
+        "selected_fraction_of_eligible": 1.0,
+        "selected_requests": 16
+      },
+      "source": {
+        "dataset_revision": "8e19f778bea4574b727df4f3b6f3faf598fa3dd4",
+        "manifest_sha256": "ee47aab41342750b6dd66388ee43891e4e0b28cdd203435b54ec9742528c5153",
+        "requests_sha256": "6772d28dee9df407dac2064cf5758a481baf1b8576600965a8cbf47266844d90"
+      },
+      "week": "2026-05-17_2026-05-23"
+    },
+    {
+      "capacity_sweep": [
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 0,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 211,
+              "modeled_prefix_hit_fraction": 0.8791666666666667,
+              "modeled_shared_prefix_hit_blocks": 211,
+              "modeled_shared_prefix_hit_fraction": 1.0,
+              "prefix_hit_requests": 1,
+              "prompt_blocks": 240,
+              "requests": 1,
+              "shared_prefix_candidate_blocks": 211,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": 0.0
+            },
+            "user": {
+              "evicted_blocks": 468,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 0,
+              "modeled_prefix_hit_fraction": 0.0,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 0,
+              "prompt_blocks": 695,
+              "requests": 3,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 256,
+          "capacity_blocks": 256,
+          "capacity_tokens": 4096,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lru",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 211,
+            "modeled_shared_prefix_miss_blocks": 0,
+            "shared_prefix_candidate_blocks": 211,
+            "workflow_clusters": 1,
+            "workflow_clusters_with_candidate_shared_prefix": 1,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 0
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 0,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 211,
+              "modeled_prefix_hit_fraction": 0.8791666666666667,
+              "modeled_shared_prefix_hit_blocks": 211,
+              "modeled_shared_prefix_hit_fraction": 1.0,
+              "prefix_hit_requests": 1,
+              "prompt_blocks": 240,
+              "requests": 1,
+              "shared_prefix_candidate_blocks": 211,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": 0.0
+            },
+            "user": {
+              "evicted_blocks": 212,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 0,
+              "modeled_prefix_hit_fraction": 0.0,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 0,
+              "prompt_blocks": 695,
+              "requests": 3,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 512,
+          "capacity_blocks": 512,
+          "capacity_tokens": 8192,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lru",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 211,
+            "modeled_shared_prefix_miss_blocks": 0,
+            "shared_prefix_candidate_blocks": 211,
+            "workflow_clusters": 1,
+            "workflow_clusters_with_candidate_shared_prefix": 1,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 0
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 0,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 211,
+              "modeled_prefix_hit_fraction": 0.8791666666666667,
+              "modeled_shared_prefix_hit_blocks": 211,
+              "modeled_shared_prefix_hit_fraction": 1.0,
+              "prefix_hit_requests": 1,
+              "prompt_blocks": 240,
+              "requests": 1,
+              "shared_prefix_candidate_blocks": 211,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": 0.0
+            },
+            "user": {
+              "evicted_blocks": 0,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 0,
+              "modeled_prefix_hit_fraction": 0.0,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 0,
+              "prompt_blocks": 695,
+              "requests": 3,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 724,
+          "capacity_blocks": 1024,
+          "capacity_tokens": 16384,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lru",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 211,
+            "modeled_shared_prefix_miss_blocks": 0,
+            "shared_prefix_candidate_blocks": 211,
+            "workflow_clusters": 1,
+            "workflow_clusters_with_candidate_shared_prefix": 1,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 0
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 0,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 211,
+              "modeled_prefix_hit_fraction": 0.8791666666666667,
+              "modeled_shared_prefix_hit_blocks": 211,
+              "modeled_shared_prefix_hit_fraction": 1.0,
+              "prefix_hit_requests": 1,
+              "prompt_blocks": 240,
+              "requests": 1,
+              "shared_prefix_candidate_blocks": 211,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": 0.0
+            },
+            "user": {
+              "evicted_blocks": 468,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 0,
+              "modeled_prefix_hit_fraction": 0.0,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 0,
+              "prompt_blocks": 695,
+              "requests": 3,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 256,
+          "capacity_blocks": 256,
+          "capacity_tokens": 4096,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lfu",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 211,
+            "modeled_shared_prefix_miss_blocks": 0,
+            "shared_prefix_candidate_blocks": 211,
+            "workflow_clusters": 1,
+            "workflow_clusters_with_candidate_shared_prefix": 1,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 0
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 0,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 211,
+              "modeled_prefix_hit_fraction": 0.8791666666666667,
+              "modeled_shared_prefix_hit_blocks": 211,
+              "modeled_shared_prefix_hit_fraction": 1.0,
+              "prefix_hit_requests": 1,
+              "prompt_blocks": 240,
+              "requests": 1,
+              "shared_prefix_candidate_blocks": 211,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": 0.0
+            },
+            "user": {
+              "evicted_blocks": 212,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 0,
+              "modeled_prefix_hit_fraction": 0.0,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 0,
+              "prompt_blocks": 695,
+              "requests": 3,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 512,
+          "capacity_blocks": 512,
+          "capacity_tokens": 8192,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lfu",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 211,
+            "modeled_shared_prefix_miss_blocks": 0,
+            "shared_prefix_candidate_blocks": 211,
+            "workflow_clusters": 1,
+            "workflow_clusters_with_candidate_shared_prefix": 1,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 0
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 0,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 211,
+              "modeled_prefix_hit_fraction": 0.8791666666666667,
+              "modeled_shared_prefix_hit_blocks": 211,
+              "modeled_shared_prefix_hit_fraction": 1.0,
+              "prefix_hit_requests": 1,
+              "prompt_blocks": 240,
+              "requests": 1,
+              "shared_prefix_candidate_blocks": 211,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": 0.0
+            },
+            "user": {
+              "evicted_blocks": 0,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 0,
+              "modeled_prefix_hit_fraction": 0.0,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 0,
+              "prompt_blocks": 695,
+              "requests": 3,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 724,
+          "capacity_blocks": 1024,
+          "capacity_tokens": 16384,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lfu",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 211,
+            "modeled_shared_prefix_miss_blocks": 0,
+            "shared_prefix_candidate_blocks": 211,
+            "workflow_clusters": 1,
+            "workflow_clusters_with_candidate_shared_prefix": 1,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 0
+          }
+        }
+      ],
+      "inferential_limits": {
+        "actual_cache_hits_or_evictions_observed": false,
+        "latency_or_profit_inferred": false,
+        "reason": "This flat-block LRU abstracts block-level request starts/completions. SGLang 0.5.3.post1 uses radix-tree leaf eviction and runtime lock references; the public trace has no scheduler admission timestamps or lock-state events.",
+        "sglang_cache_policy_reproduced": false
+      },
+      "model_only_replay": true,
+      "policy_sensitivity": {
+        "by_capacity_tokens": {
+          "16384": {
+            "tool_hit_request_opportunities_lfu_minus_lru": 0,
+            "tool_modeled_hit_blocks_lfu_minus_lru": 0
+          },
+          "4096": {
+            "tool_hit_request_opportunities_lfu_minus_lru": 0,
+            "tool_modeled_hit_blocks_lfu_minus_lru": 0
+          },
+          "8192": {
+            "tool_hit_request_opportunities_lfu_minus_lru": 0,
+            "tool_modeled_hit_blocks_lfu_minus_lru": 0
+          }
+        },
+        "interpretation": "modeled block-hit differences only; not latency, cost, or deployment gain"
+      },
+      "scope": {
+        "account_scoped_cache_namespace": true,
+        "all_requests": 12827,
+        "dataset_revision": "8e19f778bea4574b727df4f3b6f3faf598fa3dd4",
+        "eligible_source_sha256": "a045b793e1de0aed6e877f59e1699b6b496a55b9a522465eacfb9b8d7ad6e4d7",
+        "max_prompt_tokens": 4096,
+        "model_and_provider_labels_emitted": false,
+        "model_provider_pairs_in_selected_scope": 3,
+        "requests_under_context_limit": 4,
+        "selected_fraction_of_eligible": 1.0,
+        "selected_requests": 4
+      },
+      "source": {
+        "dataset_revision": "8e19f778bea4574b727df4f3b6f3faf598fa3dd4",
+        "manifest_sha256": "6abd5d3463f0d1366f14f034595a2f0308647f842aaf55037ed48c4ca0319119",
+        "requests_sha256": "a045b793e1de0aed6e877f59e1699b6b496a55b9a522465eacfb9b8d7ad6e4d7"
+      },
+      "week": "2026-05-24_2026-05-30"
+    },
+    {
+      "capacity_sweep": [
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 598,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 2459,
+              "modeled_prefix_hit_fraction": 0.8043833824010468,
+              "modeled_shared_prefix_hit_blocks": 2458,
+              "modeled_shared_prefix_hit_fraction": 1.0,
+              "prefix_hit_requests": 19,
+              "prompt_blocks": 3057,
+              "requests": 19,
+              "shared_prefix_candidate_blocks": 2458,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": 0.0
+            },
+            "user": {
+              "evicted_blocks": 514,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 87,
+              "modeled_prefix_hit_fraction": 0.10151691948658109,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 1,
+              "prompt_blocks": 857,
+              "requests": 7,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 256,
+          "capacity_blocks": 256,
+          "capacity_tokens": 4096,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lru",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 2458,
+            "modeled_shared_prefix_miss_blocks": 0,
+            "shared_prefix_candidate_blocks": 2458,
+            "workflow_clusters": 6,
+            "workflow_clusters_with_candidate_shared_prefix": 6,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 0
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 422,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 2459,
+              "modeled_prefix_hit_fraction": 0.8043833824010468,
+              "modeled_shared_prefix_hit_blocks": 2458,
+              "modeled_shared_prefix_hit_fraction": 1.0,
+              "prefix_hit_requests": 19,
+              "prompt_blocks": 3057,
+              "requests": 19,
+              "shared_prefix_candidate_blocks": 2458,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": 0.0
+            },
+            "user": {
+              "evicted_blocks": 420,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 101,
+              "modeled_prefix_hit_fraction": 0.11785297549591599,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 3,
+              "prompt_blocks": 857,
+              "requests": 7,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 512,
+          "capacity_blocks": 512,
+          "capacity_tokens": 8192,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lru",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 2458,
+            "modeled_shared_prefix_miss_blocks": 0,
+            "shared_prefix_candidate_blocks": 2458,
+            "workflow_clusters": 6,
+            "workflow_clusters_with_candidate_shared_prefix": 6,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 0
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 162,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 2459,
+              "modeled_prefix_hit_fraction": 0.8043833824010468,
+              "modeled_shared_prefix_hit_blocks": 2458,
+              "modeled_shared_prefix_hit_fraction": 1.0,
+              "prefix_hit_requests": 19,
+              "prompt_blocks": 3057,
+              "requests": 19,
+              "shared_prefix_candidate_blocks": 2458,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": 0.0
+            },
+            "user": {
+              "evicted_blocks": 168,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 101,
+              "modeled_prefix_hit_fraction": 0.11785297549591599,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 3,
+              "prompt_blocks": 857,
+              "requests": 7,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 1024,
+          "capacity_blocks": 1024,
+          "capacity_tokens": 16384,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lru",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 2458,
+            "modeled_shared_prefix_miss_blocks": 0,
+            "shared_prefix_candidate_blocks": 2458,
+            "workflow_clusters": 6,
+            "workflow_clusters_with_candidate_shared_prefix": 6,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 0
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 2108,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 949,
+              "modeled_prefix_hit_fraction": 0.31043506705920837,
+              "modeled_shared_prefix_hit_blocks": 948,
+              "modeled_shared_prefix_hit_fraction": 0.3856794141578519,
+              "prefix_hit_requests": 8,
+              "prompt_blocks": 3057,
+              "requests": 19,
+              "shared_prefix_candidate_blocks": 2458,
+              "shared_prefix_miss_blocks": 1510,
+              "shared_prefix_miss_fraction": 0.6143205858421481
+            },
+            "user": {
+              "evicted_blocks": 514,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 87,
+              "modeled_prefix_hit_fraction": 0.10151691948658109,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 1,
+              "prompt_blocks": 857,
+              "requests": 7,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 256,
+          "capacity_blocks": 256,
+          "capacity_tokens": 4096,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lfu",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 948,
+            "modeled_shared_prefix_miss_blocks": 1510,
+            "shared_prefix_candidate_blocks": 2458,
+            "workflow_clusters": 6,
+            "workflow_clusters_with_candidate_shared_prefix": 6,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 4
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 1117,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 1764,
+              "modeled_prefix_hit_fraction": 0.577036310107949,
+              "modeled_shared_prefix_hit_blocks": 1763,
+              "modeled_shared_prefix_hit_fraction": 0.7172497965825875,
+              "prefix_hit_requests": 19,
+              "prompt_blocks": 3057,
+              "requests": 19,
+              "shared_prefix_candidate_blocks": 2458,
+              "shared_prefix_miss_blocks": 695,
+              "shared_prefix_miss_fraction": 0.2827502034174125
+            },
+            "user": {
+              "evicted_blocks": 420,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 101,
+              "modeled_prefix_hit_fraction": 0.11785297549591599,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 3,
+              "prompt_blocks": 857,
+              "requests": 7,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 512,
+          "capacity_blocks": 512,
+          "capacity_tokens": 8192,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lfu",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 1763,
+            "modeled_shared_prefix_miss_blocks": 695,
+            "shared_prefix_candidate_blocks": 2458,
+            "workflow_clusters": 6,
+            "workflow_clusters_with_candidate_shared_prefix": 6,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 2
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 162,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 2459,
+              "modeled_prefix_hit_fraction": 0.8043833824010468,
+              "modeled_shared_prefix_hit_blocks": 2458,
+              "modeled_shared_prefix_hit_fraction": 1.0,
+              "prefix_hit_requests": 19,
+              "prompt_blocks": 3057,
+              "requests": 19,
+              "shared_prefix_candidate_blocks": 2458,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": 0.0
+            },
+            "user": {
+              "evicted_blocks": 168,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 101,
+              "modeled_prefix_hit_fraction": 0.11785297549591599,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 3,
+              "prompt_blocks": 857,
+              "requests": 7,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 1024,
+          "capacity_blocks": 1024,
+          "capacity_tokens": 16384,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lfu",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 2458,
+            "modeled_shared_prefix_miss_blocks": 0,
+            "shared_prefix_candidate_blocks": 2458,
+            "workflow_clusters": 6,
+            "workflow_clusters_with_candidate_shared_prefix": 6,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 0
+          }
+        }
+      ],
+      "inferential_limits": {
+        "actual_cache_hits_or_evictions_observed": false,
+        "latency_or_profit_inferred": false,
+        "reason": "This flat-block LRU abstracts block-level request starts/completions. SGLang 0.5.3.post1 uses radix-tree leaf eviction and runtime lock references; the public trace has no scheduler admission timestamps or lock-state events.",
+        "sglang_cache_policy_reproduced": false
+      },
+      "model_only_replay": true,
+      "policy_sensitivity": {
+        "by_capacity_tokens": {
+          "16384": {
+            "tool_hit_request_opportunities_lfu_minus_lru": 0,
+            "tool_modeled_hit_blocks_lfu_minus_lru": 0
+          },
+          "4096": {
+            "tool_hit_request_opportunities_lfu_minus_lru": -11,
+            "tool_modeled_hit_blocks_lfu_minus_lru": -1510
+          },
+          "8192": {
+            "tool_hit_request_opportunities_lfu_minus_lru": 0,
+            "tool_modeled_hit_blocks_lfu_minus_lru": -695
+          }
+        },
+        "interpretation": "modeled block-hit differences only; not latency, cost, or deployment gain"
+      },
+      "scope": {
+        "account_scoped_cache_namespace": true,
+        "all_requests": 7324,
+        "dataset_revision": "8e19f778bea4574b727df4f3b6f3faf598fa3dd4",
+        "eligible_source_sha256": "bfb76d58fc23d5afe92bdb3f9503cf0c19cb983586744706f47b5f94bd0f2d69",
+        "max_prompt_tokens": 4096,
+        "model_and_provider_labels_emitted": false,
+        "model_provider_pairs_in_selected_scope": 4,
+        "requests_under_context_limit": 26,
+        "selected_fraction_of_eligible": 1.0,
+        "selected_requests": 26
+      },
+      "source": {
+        "dataset_revision": "8e19f778bea4574b727df4f3b6f3faf598fa3dd4",
+        "manifest_sha256": "96191219dd2602fbc6ae18e051e55bfa1775d6fbca8ff7f5894c17bed1f109be",
+        "requests_sha256": "bfb76d58fc23d5afe92bdb3f9503cf0c19cb983586744706f47b5f94bd0f2d69"
+      },
+      "week": "2026-05-31_2026-06-06"
+    },
+    {
+      "capacity_sweep": [
+        {
+          "by_next_request_trigger": {
+            "user": {
+              "evicted_blocks": 217,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 0,
+              "modeled_prefix_hit_fraction": 0.0,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 0,
+              "prompt_blocks": 473,
+              "requests": 2,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 256,
+          "capacity_blocks": 256,
+          "capacity_tokens": 4096,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lru",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 0,
+            "modeled_shared_prefix_miss_blocks": 0,
+            "shared_prefix_candidate_blocks": 0,
+            "workflow_clusters": 0,
+            "workflow_clusters_with_candidate_shared_prefix": 0,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 0
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "user": {
+              "evicted_blocks": 0,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 0,
+              "modeled_prefix_hit_fraction": 0.0,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 0,
+              "prompt_blocks": 473,
+              "requests": 2,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 473,
+          "capacity_blocks": 512,
+          "capacity_tokens": 8192,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lru",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 0,
+            "modeled_shared_prefix_miss_blocks": 0,
+            "shared_prefix_candidate_blocks": 0,
+            "workflow_clusters": 0,
+            "workflow_clusters_with_candidate_shared_prefix": 0,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 0
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "user": {
+              "evicted_blocks": 0,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 0,
+              "modeled_prefix_hit_fraction": 0.0,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 0,
+              "prompt_blocks": 473,
+              "requests": 2,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 473,
+          "capacity_blocks": 1024,
+          "capacity_tokens": 16384,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lru",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 0,
+            "modeled_shared_prefix_miss_blocks": 0,
+            "shared_prefix_candidate_blocks": 0,
+            "workflow_clusters": 0,
+            "workflow_clusters_with_candidate_shared_prefix": 0,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 0
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "user": {
+              "evicted_blocks": 217,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 0,
+              "modeled_prefix_hit_fraction": 0.0,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 0,
+              "prompt_blocks": 473,
+              "requests": 2,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 256,
+          "capacity_blocks": 256,
+          "capacity_tokens": 4096,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lfu",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 0,
+            "modeled_shared_prefix_miss_blocks": 0,
+            "shared_prefix_candidate_blocks": 0,
+            "workflow_clusters": 0,
+            "workflow_clusters_with_candidate_shared_prefix": 0,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 0
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "user": {
+              "evicted_blocks": 0,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 0,
+              "modeled_prefix_hit_fraction": 0.0,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 0,
+              "prompt_blocks": 473,
+              "requests": 2,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 473,
+          "capacity_blocks": 512,
+          "capacity_tokens": 8192,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lfu",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 0,
+            "modeled_shared_prefix_miss_blocks": 0,
+            "shared_prefix_candidate_blocks": 0,
+            "workflow_clusters": 0,
+            "workflow_clusters_with_candidate_shared_prefix": 0,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 0
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "user": {
+              "evicted_blocks": 0,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 0,
+              "modeled_prefix_hit_fraction": 0.0,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": null,
+              "prefix_hit_requests": 0,
+              "prompt_blocks": 473,
+              "requests": 2,
+              "shared_prefix_candidate_blocks": 0,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": null
+            }
+          },
+          "cache_entries_at_end": 473,
+          "capacity_blocks": 1024,
+          "capacity_tokens": 16384,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lfu",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 0,
+            "modeled_shared_prefix_miss_blocks": 0,
+            "shared_prefix_candidate_blocks": 0,
+            "workflow_clusters": 0,
+            "workflow_clusters_with_candidate_shared_prefix": 0,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 0
+          }
+        }
+      ],
+      "inferential_limits": {
+        "actual_cache_hits_or_evictions_observed": false,
+        "latency_or_profit_inferred": false,
+        "reason": "This flat-block LRU abstracts block-level request starts/completions. SGLang 0.5.3.post1 uses radix-tree leaf eviction and runtime lock references; the public trace has no scheduler admission timestamps or lock-state events.",
+        "sglang_cache_policy_reproduced": false
+      },
+      "model_only_replay": true,
+      "policy_sensitivity": {
+        "by_capacity_tokens": {
+          "16384": {
+            "tool_hit_request_opportunities_lfu_minus_lru": 0,
+            "tool_modeled_hit_blocks_lfu_minus_lru": 0
+          },
+          "4096": {
+            "tool_hit_request_opportunities_lfu_minus_lru": 0,
+            "tool_modeled_hit_blocks_lfu_minus_lru": 0
+          },
+          "8192": {
+            "tool_hit_request_opportunities_lfu_minus_lru": 0,
+            "tool_modeled_hit_blocks_lfu_minus_lru": 0
+          }
+        },
+        "interpretation": "modeled block-hit differences only; not latency, cost, or deployment gain"
+      },
+      "scope": {
+        "account_scoped_cache_namespace": true,
+        "all_requests": 6859,
+        "dataset_revision": "8e19f778bea4574b727df4f3b6f3faf598fa3dd4",
+        "eligible_source_sha256": "81c8642eed8141a6911d9321be96454d1620acf4d4e36faa50a80c8c59ca80c5",
+        "max_prompt_tokens": 4096,
+        "model_and_provider_labels_emitted": false,
+        "model_provider_pairs_in_selected_scope": 2,
+        "requests_under_context_limit": 2,
+        "selected_fraction_of_eligible": 1.0,
+        "selected_requests": 2
+      },
+      "source": {
+        "dataset_revision": "8e19f778bea4574b727df4f3b6f3faf598fa3dd4",
+        "manifest_sha256": "cb568f2be6d718d015ff67886042f86ac43637d73a61995ad6010e64177dcf56",
+        "requests_sha256": "81c8642eed8141a6911d9321be96454d1620acf4d4e36faa50a80c8c59ca80c5"
+      },
+      "week": "2026-06-07_2026-06-13"
+    },
+    {
+      "capacity_sweep": [
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 16864,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 57570,
+              "modeled_prefix_hit_fraction": 0.7723680856487382,
+              "modeled_shared_prefix_hit_blocks": 57570,
+              "modeled_shared_prefix_hit_fraction": 0.9980237154150198,
+              "prefix_hit_requests": 400,
+              "prompt_blocks": 74537,
+              "requests": 400,
+              "shared_prefix_candidate_blocks": 57684,
+              "shared_prefix_miss_blocks": 114,
+              "shared_prefix_miss_fraction": 0.001976284584980237
+            },
+            "user": {
+              "evicted_blocks": 27030,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 24641,
+              "modeled_prefix_hit_fraction": 0.4754746835443038,
+              "modeled_shared_prefix_hit_blocks": 304,
+              "modeled_shared_prefix_hit_fraction": 1.0,
+              "prefix_hit_requests": 324,
+              "prompt_blocks": 51824,
+              "requests": 344,
+              "shared_prefix_candidate_blocks": 304,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": 0.0
+            }
+          },
+          "cache_entries_at_end": 256,
+          "capacity_blocks": 256,
+          "capacity_tokens": 4096,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lru",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 57570,
+            "modeled_shared_prefix_miss_blocks": 114,
+            "shared_prefix_candidate_blocks": 57684,
+            "workflow_clusters": 228,
+            "workflow_clusters_with_candidate_shared_prefix": 228,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 1
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 16607,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 57684,
+              "modeled_prefix_hit_fraction": 0.7738975274024981,
+              "modeled_shared_prefix_hit_blocks": 57684,
+              "modeled_shared_prefix_hit_fraction": 1.0,
+              "prefix_hit_requests": 400,
+              "prompt_blocks": 74537,
+              "requests": 400,
+              "shared_prefix_candidate_blocks": 57684,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": 0.0
+            },
+            "user": {
+              "evicted_blocks": 22314,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 29244,
+              "modeled_prefix_hit_fraction": 0.5642945353504168,
+              "modeled_shared_prefix_hit_blocks": 304,
+              "modeled_shared_prefix_hit_fraction": 1.0,
+              "prefix_hit_requests": 326,
+              "prompt_blocks": 51824,
+              "requests": 344,
+              "shared_prefix_candidate_blocks": 304,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": 0.0
+            }
+          },
+          "cache_entries_at_end": 512,
+          "capacity_blocks": 512,
+          "capacity_tokens": 8192,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lru",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 57684,
+            "modeled_shared_prefix_miss_blocks": 0,
+            "shared_prefix_candidate_blocks": 57684,
+            "workflow_clusters": 228,
+            "workflow_clusters_with_candidate_shared_prefix": 228,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 0
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 16442,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 57684,
+              "modeled_prefix_hit_fraction": 0.7738975274024981,
+              "modeled_shared_prefix_hit_blocks": 57684,
+              "modeled_shared_prefix_hit_fraction": 1.0,
+              "prefix_hit_requests": 400,
+              "prompt_blocks": 74537,
+              "requests": 400,
+              "shared_prefix_candidate_blocks": 57684,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": 0.0
+            },
+            "user": {
+              "evicted_blocks": 20879,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 30332,
+              "modeled_prefix_hit_fraction": 0.5852886693423897,
+              "modeled_shared_prefix_hit_blocks": 304,
+              "modeled_shared_prefix_hit_fraction": 1.0,
+              "prefix_hit_requests": 328,
+              "prompt_blocks": 51824,
+              "requests": 344,
+              "shared_prefix_candidate_blocks": 304,
+              "shared_prefix_miss_blocks": 0,
+              "shared_prefix_miss_fraction": 0.0
+            }
+          },
+          "cache_entries_at_end": 1024,
+          "capacity_blocks": 1024,
+          "capacity_tokens": 16384,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lru",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 57684,
+            "modeled_shared_prefix_miss_blocks": 0,
+            "shared_prefix_candidate_blocks": 57684,
+            "workflow_clusters": 228,
+            "workflow_clusters_with_candidate_shared_prefix": 228,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 0
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 73590,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 844,
+              "modeled_prefix_hit_fraction": 0.011323235440116989,
+              "modeled_shared_prefix_hit_blocks": 844,
+              "modeled_shared_prefix_hit_fraction": 0.014631440260730879,
+              "prefix_hit_requests": 6,
+              "prompt_blocks": 74537,
+              "requests": 400,
+              "shared_prefix_candidate_blocks": 57684,
+              "shared_prefix_miss_blocks": 56840,
+              "shared_prefix_miss_fraction": 0.9853685597392691
+            },
+            "user": {
+              "evicted_blocks": 51671,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 0,
+              "modeled_prefix_hit_fraction": 0.0,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": 0.0,
+              "prefix_hit_requests": 0,
+              "prompt_blocks": 51824,
+              "requests": 344,
+              "shared_prefix_candidate_blocks": 304,
+              "shared_prefix_miss_blocks": 304,
+              "shared_prefix_miss_fraction": 1.0
+            }
+          },
+          "cache_entries_at_end": 256,
+          "capacity_blocks": 256,
+          "capacity_tokens": 4096,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lfu",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 844,
+            "modeled_shared_prefix_miss_blocks": 56840,
+            "shared_prefix_candidate_blocks": 57684,
+            "workflow_clusters": 228,
+            "workflow_clusters_with_candidate_shared_prefix": 228,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 227
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 72369,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 1922,
+              "modeled_prefix_hit_fraction": 0.025785851322162146,
+              "modeled_shared_prefix_hit_blocks": 1922,
+              "modeled_shared_prefix_hit_fraction": 0.03331946466957909,
+              "prefix_hit_requests": 13,
+              "prompt_blocks": 74537,
+              "requests": 400,
+              "shared_prefix_candidate_blocks": 57684,
+              "shared_prefix_miss_blocks": 55762,
+              "shared_prefix_miss_fraction": 0.9666805353304209
+            },
+            "user": {
+              "evicted_blocks": 51460,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 98,
+              "modeled_prefix_hit_fraction": 0.001891015745600494,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": 0.0,
+              "prefix_hit_requests": 1,
+              "prompt_blocks": 51824,
+              "requests": 344,
+              "shared_prefix_candidate_blocks": 304,
+              "shared_prefix_miss_blocks": 304,
+              "shared_prefix_miss_fraction": 1.0
+            }
+          },
+          "cache_entries_at_end": 512,
+          "capacity_blocks": 512,
+          "capacity_tokens": 8192,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lfu",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 1922,
+            "modeled_shared_prefix_miss_blocks": 55762,
+            "shared_prefix_candidate_blocks": 57684,
+            "workflow_clusters": 228,
+            "workflow_clusters_with_candidate_shared_prefix": 228,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 225
+          }
+        },
+        {
+          "by_next_request_trigger": {
+            "tool": {
+              "evicted_blocks": 69384,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 4742,
+              "modeled_prefix_hit_fraction": 0.06361941049411701,
+              "modeled_shared_prefix_hit_blocks": 4671,
+              "modeled_shared_prefix_hit_fraction": 0.08097566049511129,
+              "prefix_hit_requests": 44,
+              "prompt_blocks": 74537,
+              "requests": 400,
+              "shared_prefix_candidate_blocks": 57684,
+              "shared_prefix_miss_blocks": 53013,
+              "shared_prefix_miss_fraction": 0.9190243395048887
+            },
+            "user": {
+              "evicted_blocks": 48890,
+              "insertions_blocked_by_pins": 0,
+              "modeled_prefix_hit_blocks": 2321,
+              "modeled_prefix_hit_fraction": 0.04478619944427292,
+              "modeled_shared_prefix_hit_blocks": 0,
+              "modeled_shared_prefix_hit_fraction": 0.0,
+              "prefix_hit_requests": 31,
+              "prompt_blocks": 51824,
+              "requests": 344,
+              "shared_prefix_candidate_blocks": 304,
+              "shared_prefix_miss_blocks": 304,
+              "shared_prefix_miss_fraction": 1.0
+            }
+          },
+          "cache_entries_at_end": 1024,
+          "capacity_blocks": 1024,
+          "capacity_tokens": 16384,
+          "event_order": "completion_before_start_at_equal_timestamp",
+          "inflight_new_blocks_pinned": false,
+          "insert_model": "all prompt blocks inserted at observed end_ms",
+          "pin_model": "resident leading-prefix blocks pinned from observed start_ms to end_ms",
+          "replacement": "flat-block-lfu",
+          "tool_workflow_distribution": {
+            "modeled_shared_prefix_hit_blocks": 4671,
+            "modeled_shared_prefix_miss_blocks": 53013,
+            "shared_prefix_candidate_blocks": 57684,
+            "workflow_clusters": 228,
+            "workflow_clusters_with_candidate_shared_prefix": 228,
+            "workflow_clusters_with_modeled_shared_prefix_miss": 221
+          }
+        }
+      ],
+      "inferential_limits": {
+        "actual_cache_hits_or_evictions_observed": false,
+        "latency_or_profit_inferred": false,
+        "reason": "This flat-block LRU abstracts block-level request starts/completions. SGLang 0.5.3.post1 uses radix-tree leaf eviction and runtime lock references; the public trace has no scheduler admission timestamps or lock-state events.",
+        "sglang_cache_policy_reproduced": false
+      },
+      "model_only_replay": true,
+      "policy_sensitivity": {
+        "by_capacity_tokens": {
+          "16384": {
+            "tool_hit_request_opportunities_lfu_minus_lru": -356,
+            "tool_modeled_hit_blocks_lfu_minus_lru": -53013
+          },
+          "4096": {
+            "tool_hit_request_opportunities_lfu_minus_lru": -394,
+            "tool_modeled_hit_blocks_lfu_minus_lru": -56726
+          },
+          "8192": {
+            "tool_hit_request_opportunities_lfu_minus_lru": -387,
+            "tool_modeled_hit_blocks_lfu_minus_lru": -55762
+          }
+        },
+        "interpretation": "modeled block-hit differences only; not latency, cost, or deployment gain"
+      },
+      "scope": {
+        "account_scoped_cache_namespace": true,
+        "all_requests": 68302,
+        "dataset_revision": "8e19f778bea4574b727df4f3b6f3faf598fa3dd4",
+        "eligible_source_sha256": "502b4635f3d9b87b42523c181c0dcef4e91f918b8c104cc628e79bd42affaa20",
+        "max_prompt_tokens": 4096,
+        "model_and_provider_labels_emitted": false,
+        "model_provider_pairs_in_selected_scope": 9,
+        "requests_under_context_limit": 744,
+        "selected_fraction_of_eligible": 1.0,
+        "selected_requests": 744
+      },
+      "source": {
+        "dataset_revision": "8e19f778bea4574b727df4f3b6f3faf598fa3dd4",
+        "manifest_sha256": "e36baf89867d12ee823fd354573c3652ef9a0d6c1646e15707b12a1f00d3fc57",
+        "requests_sha256": "502b4635f3d9b87b42523c181c0dcef4e91f918b8c104cc628e79bd42affaa20"
+      },
+      "week": "2026-07-05_2026-07-11"
+    }
+  ]
+}

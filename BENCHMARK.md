@@ -1,5 +1,9 @@
 # RouteInfra Performance Benchmark
 
+> Historical notes only. The numbers below do not have a shared, verified evidence
+> manifest and must not be used for release claims or cross-engine ranking. See
+> [the experiment evidence protocol](docs/DECISION_EVOLUTION.md).
+
 ## Quick Start
 
 ```bash
@@ -9,7 +13,7 @@ python /tmp/benchmark_standard.py
 # Results saved to: /tmp/routeinfra_standard_benchmark.json
 ```
 
-## Latest Results (Qwen2.5-1.5B)
+## Historical Results (Qwen2.5-1.5B)
 
 ### Throughput Comparison
 

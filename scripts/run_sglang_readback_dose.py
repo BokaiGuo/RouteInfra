@@ -22,7 +22,9 @@ PRIOR_FLOOR_MS = 4.834657
 DOSE_WORKFLOW_SLO_MS = ROUNDS * WORKFLOW_SLO_MS
 
 
-def replay(port, length, root, dose):
+def replay(port, length, root, dose, *, rounds=ROUNDS, pressure_delay_ns=0, fixed_resume_ns=None):
+    if pressure_delay_ns < 0 or (pressure_delay_ns and dose != rounds):
+        raise ValueError("pressure delay requires the target prime first in every round")
     for attempt in range(21):
         try:
             with urlopen(f"http://127.0.0.1:{port}/flush_cache", timeout=10) as response:
@@ -34,19 +36,28 @@ def replay(port, length, root, dose):
             time.sleep(.025)
     start = time.monotonic_ns()
     phases, resumes = {}, {}
-    for i in range(ROUNDS):
+    for i in range(rounds):
         pressured = i < dose
         roles = (0, 1, 2) if pressured else (1, 2, 0)
         # Equal request multiset. Only the target's position relative to the
         # two distinct pressure prefixes changes.
         for role in roles:
+            if role == 1 and pressure_delay_ns:
+                time.sleep(max(0, (phases[f"{i}/0"]["completed_ns"] + pressure_delay_ns
+                                   - time.monotonic_ns()) / 1e9))
             phases[f"{i}/{role}"] = generate(port, root + i*4 + role, length)
         due = max(phases[f"{i}/{r}"]["completed_ns"] for r in roles)
-        due = max(due, phases[f"{i}/0"]["completed_ns"] + WAIT_NS)
+        if fixed_resume_ns is None:
+            due = max(due, phases[f"{i}/0"]["completed_ns"] + WAIT_NS)
+        else:
+            fixed_due = phases[f"{i}/0"]["completed_ns"] + fixed_resume_ns
+            if due > fixed_due:
+                raise RuntimeError("pressure requests overran fixed resume boundary")
+            due = fixed_due
         time.sleep(max(0, (due - time.monotonic_ns()) / 1e9))
         row = generate(port, root + i*4, length)
         resumes[f"{i}"] = row | {"resume_ms": ms(due, row["first_ns"]), "pressured": pressured}
-    return dict(workflow_ms=ms(start, resumes[str(ROUNDS-1)]["completed_ns"]),
+    return dict(workflow_ms=ms(start, resumes[str(rounds-1)]["completed_ns"]),
                 phases=phases, resumes=resumes)
 
 

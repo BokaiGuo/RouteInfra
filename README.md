@@ -2,8 +2,6 @@
 
 **Evidence-Gated Execution and State Placement for LLM Programs**
 
-[![Tests](https://img.shields.io/badge/tests-292%20passing-brightgreen)](tests/)
-[![Version](https://img.shields.io/badge/version-0.3.0-blue)](docs/RELEASE_v0.3.0.md)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue)](pyproject.toml)
 
@@ -32,11 +30,16 @@ scope and proof/measurement limits are documented in the
 [Dual-Oracle research proposal](docs/DUAL_ORACLE_RESEARCH_PROPOSAL.md). This is
 not yet a general-purpose HPC coding agent or a production capability.
 
+The [decision-aware optimization track](docs/DECISION_EVOLUTION.md) studies
+when to measure, act or stop under explicit resource costs. Serving experiments
+and kernel evolution share evidence conventions but have separate acceptance gates.
+
 ---
 
 ## 🎯 What is RouteInfra?
 
-RouteInfra solves the **multi-engine routing problem**: How do you route LLM inference requests across heterogeneous infrastructure while guaranteeing SLO compliance?
+RouteInfra addresses **multi-engine routing** across heterogeneous infrastructure
+using measured evidence and configured SLO constraints.
 
 ```
 Traditional:  Client → vLLM (locked to one engine)
@@ -82,7 +85,6 @@ routeinfra-infer \
 
 # 3. Run tests to verify installation
 pytest tests/ -v
-# Expected: 180 passed in ~10s
 ```
 
 See **[QUICKSTART.md](QUICKSTART.md)** for detailed walkthrough.
@@ -91,30 +93,10 @@ See **[QUICKSTART.md](QUICKSTART.md)** for detailed walkthrough.
 
 ## 📊 Performance
 
-### v0.3.0 Achievements
-
-| Metric | v0.2.0 | v0.3.0 | vs vLLM |
-|--------|--------|--------|---------|
-| **Throughput** | 1800-2160 tokens/s | 2000-2400 tokens/s | 100-120% |
-| **Improvement from baseline** | 4.5-5.4x | 5.0-6.0x | - |
-| **Speculative Speedup** | - | 1.5-2.5x | - |
-| **Tracing Overhead** | - | <1% | - |
-| **Multi-DC Latency** | - | Variable reduction | - |
-
-**Key Optimizations**:
-- ✅ True request batching (2-3x gain)
-- ✅ FlashAttention-2 integration (1.3-1.5x gain)
-- ✅ Fused KV cache operations (1.15-1.2x gain)
-- ✅ Speculative decoding (1.5-2.5x additional, workload-dependent)
-- ✅ Dynamic GPU utilization batching (1.2-1.4x gain)
-
-**New Features**:
-- ✨ Speculative decoding with adaptive verification
-- 🌍 Multi-datacenter routing with latency awareness
-- 🔍 Distributed tracing with OpenTelemetry (<1% overhead)
-- 🚀 Custom Triton kernel infrastructure (ready for future optimizations)
-
-See **[BENCHMARK.md](BENCHMARK.md)** and **[docs/RELEASE_v0.3.0.md](docs/RELEASE_v0.3.0.md)** for detailed performance analysis.
+RouteInfra does not claim general throughput parity with vLLM. Only compare runs
+with matching model revision, hardware, runtime versions and workload, and with
+raw timings and a recorded commit. [BENCHMARK.md](BENCHMARK.md) contains historical
+reports and estimates; these are not release guarantees.
 
 ---
 
@@ -279,7 +261,6 @@ pytest tests/test_runtime_adapter.py -v
 pytest tests/ --cov=routeinfra --cov-report=html
 ```
 
-**Current Status**: 218/218 tests passing ✅
 
 ---
 
@@ -295,38 +276,14 @@ pytest tests/ --cov=routeinfra --cov-report=html
 ### ❌ Not a Good Fit
 
 - **Single-engine production**: Just use vLLM/SGLang directly
-- **Absolute peak performance**: vLLM is 2-5x faster at pure inference
+- **Absolute peak performance**: evaluate a dedicated engine on your workload
 - **Simple use cases**: transformers library is simpler for prototypes
 
 ---
 
 ## 🗺️ Roadmap
 
-### v0.2.0 (2026-09-13) ✅ - Production Features Complete
-
-- ✅ Prometheus metrics endpoint for monitoring
-- ✅ Kubernetes health checks (`/health`, `/ready`)
-- ✅ KV cache fused operations (1.5-2x improvement)
-- ✅ Receipt matrix generation tooling
-- ✅ Production-ready observability
-- ✅ 218 tests passing
-
-### v0.3.0 (In Progress, Target: 2026-12-15) - Scale & Advanced Features
-
-**Phase 1: Performance Parity (Weeks 1-4)** - In Progress
-- [x] Custom Triton kernel infrastructure (foundation complete)
-- [ ] Optimized Triton kernels (1.8-2.2x target)
-- [ ] Advanced scheduling (iteration-level batching)
-- [ ] Performance parity with vLLM (2000+ tokens/s)
-
-**Phase 2: Multi-GPU Scale (Weeks 5-7)**
-- [ ] Tensor Parallelism for multi-GPU
-- [ ] 4-GPU and 8-GPU testing
-
-**Phase 3: Advanced Features (Weeks 8-10)**
-- [ ] Speculative decoding
-- [ ] Multi-datacenter routing
-- [ ] Distributed tracing integration
+See [ROADMAP.md](ROADMAP.md) for implementation and verification milestones.
 
 ---
 
@@ -360,16 +317,8 @@ ruff format routeinfra/
 
 ## 📊 Project Status
 
-| Dimension | Score | Notes |
-|-----------|-------|-------|
-| **Architecture** | ⭐⭐⭐⭐⭐ | Clear, extensible, well-documented |
-| **Core Features** | ⭐⭐⭐⭐⭐ | Evidence routing, plugins complete |
-| **Testing** | ⭐⭐⭐⭐⭐ | 218 tests, 100% pass rate |
-| **Documentation** | ⭐⭐⭐⭐⭐ | Comprehensive coverage |
-| **Performance** | ⭐⭐⭐⭐ | 60-90% of vLLM (great for v0.2) |
-| **Production** | ⭐⭐⭐⭐⭐ | Full observability, Kubernetes-ready |
-
-**Overall**: ⭐⭐⭐⭐ (4.6/5) - Production Ready
+An open-source research platform. Check the evidence for your own model,
+runtime and hardware before deployment.
 
 ---
 

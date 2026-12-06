@@ -1,0 +1,974 @@
+{
+  "inferential_limits": {
+    "displaced_prefix_return_before_target_resume_estimated": false,
+    "finite_capacity_eviction_replayed": false
+  },
+  "schema_version": "routeinfra.freeinference-prefix-timeline-cohort.v1",
+  "weeks": [
+    {
+      "by_next_request_trigger": {
+        "tool": {
+          "gap_ms": {
+            "fraction_at_most_1s_ci95_by_workflow": [
+              0.14000261198902963,
+              0.33181344450234496
+            ],
+            "median": 3409,
+            "nonoverlap_transition_count": 9953,
+            "p90_nearest_rank": 30481,
+            "p99_nearest_rank": 295222,
+            "signed_start_minus_previous_end_ms": {
+              "median": 3409,
+              "minimum": 103,
+              "p10_nearest_rank": 547
+            },
+            "within_horizon": {
+              "100": {
+                "count": 0,
+                "fraction_of_all_transitions": 0.0,
+                "fraction_of_nonoverlap_transitions": 0.0
+              },
+              "1000": {
+                "count": 2419,
+                "fraction_of_all_transitions": 0.24304229880438058,
+                "fraction_of_nonoverlap_transitions": 0.24304229880438058
+              },
+              "15000": {
+                "count": 8347,
+                "fraction_of_all_transitions": 0.8386416155932884,
+                "fraction_of_nonoverlap_transitions": 0.8386416155932884
+              },
+              "2000": {
+                "count": 4236,
+                "fraction_of_all_transitions": 0.42560032151110216,
+                "fraction_of_nonoverlap_transitions": 0.42560032151110216
+              },
+              "250": {
+                "count": 65,
+                "fraction_of_all_transitions": 0.006530694263036271,
+                "fraction_of_nonoverlap_transitions": 0.006530694263036271
+              },
+              "500": {
+                "count": 788,
+                "fraction_of_all_transitions": 0.07917210891188586,
+                "fraction_of_nonoverlap_transitions": 0.07917210891188586
+              },
+              "5000": {
+                "count": 6913,
+                "fraction_of_all_transitions": 0.6945644529287652,
+                "fraction_of_nonoverlap_transitions": 0.6945644529287652
+              },
+              "60000": {
+                "count": 9511,
+                "fraction_of_all_transitions": 0.9555912790113533,
+                "fraction_of_nonoverlap_transitions": 0.9555912790113533
+              }
+            }
+          },
+          "overlapping_transition_count": 0,
+          "overlapping_transition_fraction": 0.0,
+          "shared_prefix": {
+            "block_tokens": 16,
+            "fraction_with_shared_prefix_ci95_by_workflow": [
+              0.9990044798407167,
+              0.9999178307313065
+            ],
+            "median_blocks": 5473,
+            "median_tokens": 87568,
+            "next_prompt_token_coverage": 0.9089024235334328,
+            "prompt_token_coverage_ci95_by_workflow": [
+              0.8626384834310601,
+              0.9726985348894055
+            ],
+            "prompt_token_coverage_rows": 9953,
+            "zero_prefix_fraction": 0.000401888877725309
+          },
+          "transitions": 9953,
+          "workflow_clusters": 106
+        },
+        "user": {
+          "gap_ms": {
+            "fraction_at_most_1s_ci95_by_workflow": [
+              0.0,
+              0.0
+            ],
+            "median": 174983.5,
+            "nonoverlap_transition_count": 660,
+            "p90_nearest_rank": 3586109,
+            "p99_nearest_rank": 34759448,
+            "signed_start_minus_previous_end_ms": {
+              "median": 174983.5,
+              "minimum": 1480,
+              "p10_nearest_rank": 23792
+            },
+            "within_horizon": {
+              "100": {
+                "count": 0,
+                "fraction_of_all_transitions": 0.0,
+                "fraction_of_nonoverlap_transitions": 0.0
+              },
+              "1000": {
+                "count": 0,
+                "fraction_of_all_transitions": 0.0,
+                "fraction_of_nonoverlap_transitions": 0.0
+              },
+              "15000": {
+                "count": 41,
+                "fraction_of_all_transitions": 0.06212121212121212,
+                "fraction_of_nonoverlap_transitions": 0.06212121212121212
+              },
+              "2000": {
+                "count": 5,
+                "fraction_of_all_transitions": 0.007575757575757576,
+                "fraction_of_nonoverlap_transitions": 0.007575757575757576
+              },
+              "250": {
+                "count": 0,
+                "fraction_of_all_transitions": 0.0,
+                "fraction_of_nonoverlap_transitions": 0.0
+              },
+              "500": {
+                "count": 0,
+                "fraction_of_all_transitions": 0.0,
+                "fraction_of_nonoverlap_transitions": 0.0
+              },
+              "5000": {
+                "count": 27,
+                "fraction_of_all_transitions": 0.04090909090909091,
+                "fraction_of_nonoverlap_transitions": 0.04090909090909091
+              },
+              "60000": {
+                "count": 161,
+                "fraction_of_all_transitions": 0.24393939393939393,
+                "fraction_of_nonoverlap_transitions": 0.24393939393939393
+              }
+            }
+          },
+          "overlapping_transition_count": 0,
+          "overlapping_transition_fraction": 0.0,
+          "shared_prefix": {
+            "block_tokens": 16,
+            "fraction_with_shared_prefix_ci95_by_workflow": [
+              0.9577874818049491,
+              0.9949748743718593
+            ],
+            "median_blocks": 2610.5,
+            "median_tokens": 41768.0,
+            "next_prompt_token_coverage": 0.742244133091754,
+            "prompt_token_coverage_ci95_by_workflow": [
+              0.5460368736066373,
+              0.8873014646966145
+            ],
+            "prompt_token_coverage_rows": 660,
+            "zero_prefix_fraction": 0.019696969696969695
+          },
+          "transitions": 660,
+          "workflow_clusters": 106
+        }
+      },
+      "inferential_limits": {
+        "displaced_prefix_return_before_target_resume_estimated": false,
+        "finite_capacity_eviction_replayed": false,
+        "observed_cache_hits_available": false,
+        "population_prevalence": null,
+        "reason": "This audit measures recorded adjacent-request gaps and exact shared block-prefix identity. It does not replay a finite cache capacity or observe eviction events."
+      },
+      "privacy": {
+        "block_ids_emitted": false,
+        "raw_prompts_emitted": false,
+        "session_or_user_ids_emitted": false
+      },
+      "schema_version": "routeinfra.freeinference-prefix-timeline.v1",
+      "scope": {
+        "adjacent_same_session_transitions": 10613,
+        "nested_sessions": 19,
+        "requests": 10738,
+        "root_workflow_clusters": 106,
+        "sessions": 125
+      },
+      "source": {
+        "block_tokens": 16,
+        "dataset": "harvardMadsys/freeinference_agentic_trace",
+        "dataset_revision": "8e19f778bea4574b727df4f3b6f3faf598fa3dd4",
+        "license": "CC-BY-4.0",
+        "manifest_sha256": "ee47aab41342750b6dd66388ee43891e4e0b28cdd203435b54ec9742528c5153",
+        "requests_sha256": "6772d28dee9df407dac2064cf5758a481baf1b8576600965a8cbf47266844d90",
+        "sessions_sha256": "e905f1c1cbb1bac148aaffe7ff21509d4bae74897d87079f056ccf477af53ad8",
+        "tokenizer": "o200k_base",
+        "week": "2026-05-17_2026-05-23"
+      }
+    },
+    {
+      "by_next_request_trigger": {
+        "tool": {
+          "gap_ms": {
+            "fraction_at_most_1s_ci95_by_workflow": [
+              0.3494376683035007,
+              0.5501152531595263
+            ],
+            "median": 1205,
+            "nonoverlap_transition_count": 11859,
+            "p90_nearest_rank": 9955,
+            "p99_nearest_rank": 601945,
+            "signed_start_minus_previous_end_ms": {
+              "median": 1205,
+              "minimum": 113,
+              "p10_nearest_rank": 421
+            },
+            "within_horizon": {
+              "100": {
+                "count": 0,
+                "fraction_of_all_transitions": 0.0,
+                "fraction_of_nonoverlap_transitions": 0.0
+              },
+              "1000": {
+                "count": 5343,
+                "fraction_of_all_transitions": 0.45054389071591194,
+                "fraction_of_nonoverlap_transitions": 0.45054389071591194
+              },
+              "15000": {
+                "count": 10867,
+                "fraction_of_all_transitions": 0.9163504511341597,
+                "fraction_of_nonoverlap_transitions": 0.9163504511341597
+              },
+              "2000": {
+                "count": 7359,
+                "fraction_of_all_transitions": 0.6205413609916519,
+                "fraction_of_nonoverlap_transitions": 0.6205413609916519
+              },
+              "250": {
+                "count": 83,
+                "fraction_of_all_transitions": 0.006998903786153976,
+                "fraction_of_nonoverlap_transitions": 0.006998903786153976
+              },
+              "500": {
+                "count": 2217,
+                "fraction_of_all_transitions": 0.18694662281811283,
+                "fraction_of_nonoverlap_transitions": 0.18694662281811283
+              },
+              "5000": {
+                "count": 9508,
+                "fraction_of_all_transitions": 0.8017539421536386,
+                "fraction_of_nonoverlap_transitions": 0.8017539421536386
+              },
+              "60000": {
+                "count": 11400,
+                "fraction_of_all_transitions": 0.9612952188211485,
+                "fraction_of_nonoverlap_transitions": 0.9612952188211485
+              }
+            }
+          },
+          "overlapping_transition_count": 0,
+          "overlapping_transition_fraction": 0.0,
+          "shared_prefix": {
+            "block_tokens": 16,
+            "fraction_with_shared_prefix_ci95_by_workflow": [
+              0.9997126230332639,
+              1.0
+            ],
+            "median_blocks": 6012,
+            "median_tokens": 96192,
+            "next_prompt_token_coverage": 0.9694918282028633,
+            "prompt_token_coverage_ci95_by_workflow": [
+              0.9403093618066785,
+              0.9884449742534325
+            ],
+            "prompt_token_coverage_rows": 11859,
+            "zero_prefix_fraction": 8.432414200185513e-05
+          },
+          "transitions": 11859,
+          "workflow_clusters": 135
+        },
+        "user": {
+          "gap_ms": {
+            "fraction_at_most_1s_ci95_by_workflow": [
+              0.0,
+              0.004373177842565598
+            ],
+            "median": 150505.0,
+            "nonoverlap_transition_count": 798,
+            "p90_nearest_rank": 1021168,
+            "p99_nearest_rank": 32297760,
+            "signed_start_minus_previous_end_ms": {
+              "median": 150505.0,
+              "minimum": 404,
+              "p10_nearest_rank": 31078
+            },
+            "within_horizon": {
+              "100": {
+                "count": 0,
+                "fraction_of_all_transitions": 0.0,
+                "fraction_of_nonoverlap_transitions": 0.0
+              },
+              "1000": {
+                "count": 1,
+                "fraction_of_all_transitions": 0.0012531328320802004,
+                "fraction_of_nonoverlap_transitions": 0.0012531328320802004
+              },
+              "15000": {
+                "count": 35,
+                "fraction_of_all_transitions": 0.043859649122807015,
+                "fraction_of_nonoverlap_transitions": 0.043859649122807015
+              },
+              "2000": {
+                "count": 4,
+                "fraction_of_all_transitions": 0.005012531328320802,
+                "fraction_of_nonoverlap_transitions": 0.005012531328320802
+              },
+              "250": {
+                "count": 0,
+                "fraction_of_all_transitions": 0.0,
+                "fraction_of_nonoverlap_transitions": 0.0
+              },
+              "500": {
+                "count": 1,
+                "fraction_of_all_transitions": 0.0012531328320802004,
+                "fraction_of_nonoverlap_transitions": 0.0012531328320802004
+              },
+              "5000": {
+                "count": 15,
+                "fraction_of_all_transitions": 0.018796992481203006,
+                "fraction_of_nonoverlap_transitions": 0.018796992481203006
+              },
+              "60000": {
+                "count": 187,
+                "fraction_of_all_transitions": 0.23433583959899748,
+                "fraction_of_nonoverlap_transitions": 0.23433583959899748
+              }
+            }
+          },
+          "overlapping_transition_count": 0,
+          "overlapping_transition_fraction": 0.0,
+          "shared_prefix": {
+            "block_tokens": 16,
+            "fraction_with_shared_prefix_ci95_by_workflow": [
+              0.993455497382199,
+              1.0
+            ],
+            "median_blocks": 4019.5,
+            "median_tokens": 64312.0,
+            "next_prompt_token_coverage": 0.7955874991677511,
+            "prompt_token_coverage_ci95_by_workflow": [
+              0.7051131338191071,
+              0.8571355105609156
+            ],
+            "prompt_token_coverage_rows": 798,
+            "zero_prefix_fraction": 0.002506265664160401
+          },
+          "transitions": 798,
+          "workflow_clusters": 135
+        }
+      },
+      "inferential_limits": {
+        "displaced_prefix_return_before_target_resume_estimated": false,
+        "finite_capacity_eviction_replayed": false,
+        "observed_cache_hits_available": false,
+        "population_prevalence": null,
+        "reason": "This audit measures recorded adjacent-request gaps and exact shared block-prefix identity. It does not replay a finite cache capacity or observe eviction events."
+      },
+      "privacy": {
+        "block_ids_emitted": false,
+        "raw_prompts_emitted": false,
+        "session_or_user_ids_emitted": false
+      },
+      "schema_version": "routeinfra.freeinference-prefix-timeline.v1",
+      "scope": {
+        "adjacent_same_session_transitions": 12657,
+        "nested_sessions": 35,
+        "requests": 12827,
+        "root_workflow_clusters": 135,
+        "sessions": 170
+      },
+      "source": {
+        "block_tokens": 16,
+        "dataset": "harvardMadsys/freeinference_agentic_trace",
+        "dataset_revision": "8e19f778bea4574b727df4f3b6f3faf598fa3dd4",
+        "license": "CC-BY-4.0",
+        "manifest_sha256": "6abd5d3463f0d1366f14f034595a2f0308647f842aaf55037ed48c4ca0319119",
+        "requests_sha256": "a045b793e1de0aed6e877f59e1699b6b496a55b9a522465eacfb9b8d7ad6e4d7",
+        "sessions_sha256": "edd9cfed7f4e1e5818dbee32c246ca222d0fd4513408f077dac6f5d02151330d",
+        "tokenizer": "o200k_base",
+        "week": "2026-05-24_2026-05-30"
+      }
+    },
+    {
+      "by_next_request_trigger": {
+        "tool": {
+          "gap_ms": {
+            "fraction_at_most_1s_ci95_by_workflow": [
+              0.14553153554713616,
+              0.36223440712816996
+            ],
+            "median": 1637.0,
+            "nonoverlap_transition_count": 6828,
+            "p90_nearest_rank": 11651,
+            "p99_nearest_rank": 182214,
+            "signed_start_minus_previous_end_ms": {
+              "median": 1637.0,
+              "minimum": 239,
+              "p10_nearest_rank": 645
+            },
+            "within_horizon": {
+              "100": {
+                "count": 0,
+                "fraction_of_all_transitions": 0.0,
+                "fraction_of_nonoverlap_transitions": 0.0
+              },
+              "1000": {
+                "count": 1838,
+                "fraction_of_all_transitions": 0.2691857059168131,
+                "fraction_of_nonoverlap_transitions": 0.2691857059168131
+              },
+              "15000": {
+                "count": 6308,
+                "fraction_of_all_transitions": 0.9238429994141769,
+                "fraction_of_nonoverlap_transitions": 0.9238429994141769
+              },
+              "2000": {
+                "count": 3938,
+                "fraction_of_all_transitions": 0.5767428236672525,
+                "fraction_of_nonoverlap_transitions": 0.5767428236672525
+              },
+              "250": {
+                "count": 1,
+                "fraction_of_all_transitions": 0.00014645577035735208,
+                "fraction_of_nonoverlap_transitions": 0.00014645577035735208
+              },
+              "500": {
+                "count": 196,
+                "fraction_of_all_transitions": 0.02870533099004101,
+                "fraction_of_nonoverlap_transitions": 0.02870533099004101
+              },
+              "5000": {
+                "count": 5425,
+                "fraction_of_all_transitions": 0.794522554188635,
+                "fraction_of_nonoverlap_transitions": 0.794522554188635
+              },
+              "60000": {
+                "count": 6666,
+                "fraction_of_all_transitions": 0.976274165202109,
+                "fraction_of_nonoverlap_transitions": 0.976274165202109
+              }
+            }
+          },
+          "overlapping_transition_count": 0,
+          "overlapping_transition_fraction": 0.0,
+          "shared_prefix": {
+            "block_tokens": 16,
+            "fraction_with_shared_prefix_ci95_by_workflow": [
+              0.9994373593398349,
+              1.0
+            ],
+            "median_blocks": 6361.0,
+            "median_tokens": 101776.0,
+            "next_prompt_token_coverage": 0.9866806094960049,
+            "prompt_token_coverage_ci95_by_workflow": [
+              0.9786651614149354,
+              0.9914851818287962
+            ],
+            "prompt_token_coverage_rows": 6828,
+            "zero_prefix_fraction": 0.00014645577035735208
+          },
+          "transitions": 6828,
+          "workflow_clusters": 65
+        },
+        "user": {
+          "gap_ms": {
+            "fraction_at_most_1s_ci95_by_workflow": [
+              0.0,
+              0.02188183807439825
+            ],
+            "median": 173002.5,
+            "nonoverlap_transition_count": 420,
+            "p90_nearest_rank": 1437532,
+            "p99_nearest_rank": 21750576,
+            "signed_start_minus_previous_end_ms": {
+              "median": 173002.5,
+              "minimum": 534,
+              "p10_nearest_rank": 20590
+            },
+            "within_horizon": {
+              "100": {
+                "count": 0,
+                "fraction_of_all_transitions": 0.0,
+                "fraction_of_nonoverlap_transitions": 0.0
+              },
+              "1000": {
+                "count": 3,
+                "fraction_of_all_transitions": 0.007142857142857143,
+                "fraction_of_nonoverlap_transitions": 0.007142857142857143
+              },
+              "15000": {
+                "count": 27,
+                "fraction_of_all_transitions": 0.06428571428571428,
+                "fraction_of_nonoverlap_transitions": 0.06428571428571428
+              },
+              "2000": {
+                "count": 4,
+                "fraction_of_all_transitions": 0.009523809523809525,
+                "fraction_of_nonoverlap_transitions": 0.009523809523809525
+              },
+              "250": {
+                "count": 0,
+                "fraction_of_all_transitions": 0.0,
+                "fraction_of_nonoverlap_transitions": 0.0
+              },
+              "500": {
+                "count": 0,
+                "fraction_of_all_transitions": 0.0,
+                "fraction_of_nonoverlap_transitions": 0.0
+              },
+              "5000": {
+                "count": 8,
+                "fraction_of_all_transitions": 0.01904761904761905,
+                "fraction_of_nonoverlap_transitions": 0.01904761904761905
+              },
+              "60000": {
+                "count": 107,
+                "fraction_of_all_transitions": 0.25476190476190474,
+                "fraction_of_nonoverlap_transitions": 0.25476190476190474
+              }
+            }
+          },
+          "overlapping_transition_count": 0,
+          "overlapping_transition_fraction": 0.0,
+          "shared_prefix": {
+            "block_tokens": 16,
+            "fraction_with_shared_prefix_ci95_by_workflow": [
+              0.990990990990991,
+              1.0
+            ],
+            "median_blocks": 5399.0,
+            "median_tokens": 86384.0,
+            "next_prompt_token_coverage": 0.8946473748208864,
+            "prompt_token_coverage_ci95_by_workflow": [
+              0.8382035569186049,
+              0.933013065170476
+            ],
+            "prompt_token_coverage_rows": 420,
+            "zero_prefix_fraction": 0.002380952380952381
+          },
+          "transitions": 420,
+          "workflow_clusters": 59
+        }
+      },
+      "inferential_limits": {
+        "displaced_prefix_return_before_target_resume_estimated": false,
+        "finite_capacity_eviction_replayed": false,
+        "observed_cache_hits_available": false,
+        "population_prevalence": null,
+        "reason": "This audit measures recorded adjacent-request gaps and exact shared block-prefix identity. It does not replay a finite cache capacity or observe eviction events."
+      },
+      "privacy": {
+        "block_ids_emitted": false,
+        "raw_prompts_emitted": false,
+        "session_or_user_ids_emitted": false
+      },
+      "schema_version": "routeinfra.freeinference-prefix-timeline.v1",
+      "scope": {
+        "adjacent_same_session_transitions": 7248,
+        "nested_sessions": 11,
+        "requests": 7324,
+        "root_workflow_clusters": 65,
+        "sessions": 76
+      },
+      "source": {
+        "block_tokens": 16,
+        "dataset": "harvardMadsys/freeinference_agentic_trace",
+        "dataset_revision": "8e19f778bea4574b727df4f3b6f3faf598fa3dd4",
+        "license": "CC-BY-4.0",
+        "manifest_sha256": "96191219dd2602fbc6ae18e051e55bfa1775d6fbca8ff7f5894c17bed1f109be",
+        "requests_sha256": "bfb76d58fc23d5afe92bdb3f9503cf0c19cb983586744706f47b5f94bd0f2d69",
+        "sessions_sha256": "17a5e612765dbe759bdc659d9fefb80b4ab500c7ede979ff4529aedfbb93b89c",
+        "tokenizer": "o200k_base",
+        "week": "2026-05-31_2026-06-06"
+      }
+    },
+    {
+      "by_next_request_trigger": {
+        "tool": {
+          "gap_ms": {
+            "fraction_at_most_1s_ci95_by_workflow": [
+              0.3302238805970149,
+              0.58693848524357
+            ],
+            "median": 1057.0,
+            "nonoverlap_transition_count": 6422,
+            "p90_nearest_rank": 14892,
+            "p99_nearest_rank": 129391,
+            "signed_start_minus_previous_end_ms": {
+              "median": 1057.0,
+              "minimum": 214,
+              "p10_nearest_rank": 467
+            },
+            "within_horizon": {
+              "100": {
+                "count": 0,
+                "fraction_of_all_transitions": 0.0,
+                "fraction_of_nonoverlap_transitions": 0.0
+              },
+              "1000": {
+                "count": 3100,
+                "fraction_of_all_transitions": 0.4827156649018997,
+                "fraction_of_nonoverlap_transitions": 0.4827156649018997
+              },
+              "15000": {
+                "count": 5786,
+                "fraction_of_all_transitions": 0.9009654313298038,
+                "fraction_of_nonoverlap_transitions": 0.9009654313298038
+              },
+              "2000": {
+                "count": 4421,
+                "fraction_of_all_transitions": 0.6884148240423544,
+                "fraction_of_nonoverlap_transitions": 0.6884148240423544
+              },
+              "250": {
+                "count": 11,
+                "fraction_of_all_transitions": 0.0017128620367486765,
+                "fraction_of_nonoverlap_transitions": 0.0017128620367486765
+              },
+              "500": {
+                "count": 752,
+                "fraction_of_all_transitions": 0.11709747742136406,
+                "fraction_of_nonoverlap_transitions": 0.11709747742136406
+              },
+              "5000": {
+                "count": 5124,
+                "fraction_of_all_transitions": 0.7978822796636562,
+                "fraction_of_nonoverlap_transitions": 0.7978822796636562
+              },
+              "60000": {
+                "count": 6253,
+                "fraction_of_all_transitions": 0.9736842105263158,
+                "fraction_of_nonoverlap_transitions": 0.9736842105263158
+              }
+            }
+          },
+          "overlapping_transition_count": 0,
+          "overlapping_transition_fraction": 0.0,
+          "shared_prefix": {
+            "block_tokens": 16,
+            "fraction_with_shared_prefix_ci95_by_workflow": [
+              1.0,
+              1.0
+            ],
+            "median_blocks": 6298.5,
+            "median_tokens": 100776.0,
+            "next_prompt_token_coverage": 0.9896332766440431,
+            "prompt_token_coverage_ci95_by_workflow": [
+              0.9861811568480673,
+              0.9917344253951669
+            ],
+            "prompt_token_coverage_rows": 6422,
+            "zero_prefix_fraction": 0.0
+          },
+          "transitions": 6422,
+          "workflow_clusters": 80
+        },
+        "user": {
+          "gap_ms": {
+            "fraction_at_most_1s_ci95_by_workflow": [
+              0.0,
+              0.007177033492822967
+            ],
+            "median": 218791,
+            "nonoverlap_transition_count": 357,
+            "p90_nearest_rank": 1644264,
+            "p99_nearest_rank": 19315540,
+            "signed_start_minus_previous_end_ms": {
+              "median": 218791,
+              "minimum": 535,
+              "p10_nearest_rank": 49458
+            },
+            "within_horizon": {
+              "100": {
+                "count": 0,
+                "fraction_of_all_transitions": 0.0,
+                "fraction_of_nonoverlap_transitions": 0.0
+              },
+              "1000": {
+                "count": 1,
+                "fraction_of_all_transitions": 0.0028011204481792717,
+                "fraction_of_nonoverlap_transitions": 0.0028011204481792717
+              },
+              "15000": {
+                "count": 5,
+                "fraction_of_all_transitions": 0.014005602240896359,
+                "fraction_of_nonoverlap_transitions": 0.014005602240896359
+              },
+              "2000": {
+                "count": 1,
+                "fraction_of_all_transitions": 0.0028011204481792717,
+                "fraction_of_nonoverlap_transitions": 0.0028011204481792717
+              },
+              "250": {
+                "count": 0,
+                "fraction_of_all_transitions": 0.0,
+                "fraction_of_nonoverlap_transitions": 0.0
+              },
+              "500": {
+                "count": 0,
+                "fraction_of_all_transitions": 0.0,
+                "fraction_of_nonoverlap_transitions": 0.0
+              },
+              "5000": {
+                "count": 1,
+                "fraction_of_all_transitions": 0.0028011204481792717,
+                "fraction_of_nonoverlap_transitions": 0.0028011204481792717
+              },
+              "60000": {
+                "count": 49,
+                "fraction_of_all_transitions": 0.13725490196078433,
+                "fraction_of_nonoverlap_transitions": 0.13725490196078433
+              }
+            }
+          },
+          "overlapping_transition_count": 0,
+          "overlapping_transition_fraction": 0.0,
+          "shared_prefix": {
+            "block_tokens": 16,
+            "fraction_with_shared_prefix_ci95_by_workflow": [
+              0.9849397590361446,
+              1.0
+            ],
+            "median_blocks": 3546,
+            "median_tokens": 56736,
+            "next_prompt_token_coverage": 0.7870883567009925,
+            "prompt_token_coverage_ci95_by_workflow": [
+              0.7277025748178536,
+              0.8346454069416476
+            ],
+            "prompt_token_coverage_rows": 357,
+            "zero_prefix_fraction": 0.0056022408963585435
+          },
+          "transitions": 357,
+          "workflow_clusters": 80
+        }
+      },
+      "inferential_limits": {
+        "displaced_prefix_return_before_target_resume_estimated": false,
+        "finite_capacity_eviction_replayed": false,
+        "observed_cache_hits_available": false,
+        "population_prevalence": null,
+        "reason": "This audit measures recorded adjacent-request gaps and exact shared block-prefix identity. It does not replay a finite cache capacity or observe eviction events."
+      },
+      "privacy": {
+        "block_ids_emitted": false,
+        "raw_prompts_emitted": false,
+        "session_or_user_ids_emitted": false
+      },
+      "schema_version": "routeinfra.freeinference-prefix-timeline.v1",
+      "scope": {
+        "adjacent_same_session_transitions": 6779,
+        "nested_sessions": 0,
+        "requests": 6859,
+        "root_workflow_clusters": 80,
+        "sessions": 80
+      },
+      "source": {
+        "block_tokens": 16,
+        "dataset": "harvardMadsys/freeinference_agentic_trace",
+        "dataset_revision": "8e19f778bea4574b727df4f3b6f3faf598fa3dd4",
+        "license": "CC-BY-4.0",
+        "manifest_sha256": "cb568f2be6d718d015ff67886042f86ac43637d73a61995ad6010e64177dcf56",
+        "requests_sha256": "81c8642eed8141a6911d9321be96454d1620acf4d4e36faa50a80c8c59ca80c5",
+        "sessions_sha256": "5025c78dc15fc8e9bb422fc6cd994ac2c80e992f597a88a0f6bf3c3210b6a18e",
+        "tokenizer": "o200k_base",
+        "week": "2026-06-07_2026-06-13"
+      }
+    },
+    {
+      "by_next_request_trigger": {
+        "tool": {
+          "gap_ms": {
+            "fraction_at_most_1s_ci95_by_workflow": [
+              0.34156860230224134,
+              0.46225214042458385
+            ],
+            "median": 1417,
+            "nonoverlap_transition_count": 64149,
+            "p90_nearest_rank": 14167,
+            "p99_nearest_rank": 176335,
+            "signed_start_minus_previous_end_ms": {
+              "median": 1417,
+              "minimum": 102,
+              "p10_nearest_rank": 496
+            },
+            "within_horizon": {
+              "100": {
+                "count": 0,
+                "fraction_of_all_transitions": 0.0,
+                "fraction_of_nonoverlap_transitions": 0.0
+              },
+              "1000": {
+                "count": 25535,
+                "fraction_of_all_transitions": 0.39805764704048385,
+                "fraction_of_nonoverlap_transitions": 0.39805764704048385
+              },
+              "15000": {
+                "count": 58016,
+                "fraction_of_all_transitions": 0.9043944566555987,
+                "fraction_of_nonoverlap_transitions": 0.9043944566555987
+              },
+              "2000": {
+                "count": 38948,
+                "fraction_of_all_transitions": 0.6071489812779622,
+                "fraction_of_nonoverlap_transitions": 0.6071489812779622
+              },
+              "250": {
+                "count": 228,
+                "fraction_of_all_transitions": 0.003554225319178787,
+                "fraction_of_nonoverlap_transitions": 0.003554225319178787
+              },
+              "500": {
+                "count": 6737,
+                "fraction_of_all_transitions": 0.10502112269871705,
+                "fraction_of_nonoverlap_transitions": 0.10502112269871705
+              },
+              "5000": {
+                "count": 50567,
+                "fraction_of_all_transitions": 0.7882741741882181,
+                "fraction_of_nonoverlap_transitions": 0.7882741741882181
+              },
+              "60000": {
+                "count": 62027,
+                "fraction_of_all_transitions": 0.9669207625995728,
+                "fraction_of_nonoverlap_transitions": 0.9669207625995728
+              }
+            }
+          },
+          "overlapping_transition_count": 0,
+          "overlapping_transition_fraction": 0.0,
+          "shared_prefix": {
+            "block_tokens": 16,
+            "fraction_with_shared_prefix_ci95_by_workflow": [
+              0.9988939752373345,
+              0.9995854261340987
+            ],
+            "median_blocks": 3881,
+            "median_tokens": 62096,
+            "next_prompt_token_coverage": 0.9831178609814496,
+            "prompt_token_coverage_ci95_by_workflow": [
+              0.9795184431711178,
+              0.9862267273334727
+            ],
+            "prompt_token_coverage_rows": 64149,
+            "zero_prefix_fraction": 0.0007170805468518605
+          },
+          "transitions": 64149,
+          "workflow_clusters": 832
+        },
+        "user": {
+          "gap_ms": {
+            "fraction_at_most_1s_ci95_by_workflow": [
+              0.017094017094017096,
+              0.08575031525851198
+            ],
+            "median": 103250.5,
+            "nonoverlap_transition_count": 3174,
+            "p90_nearest_rank": 745676,
+            "p99_nearest_rank": 28547252,
+            "signed_start_minus_previous_end_ms": {
+              "median": 103234,
+              "minimum": -1221,
+              "p10_nearest_rank": 11559
+            },
+            "within_horizon": {
+              "100": {
+                "count": 0,
+                "fraction_of_all_transitions": 0.0,
+                "fraction_of_nonoverlap_transitions": 0.0
+              },
+              "1000": {
+                "count": 147,
+                "fraction_of_all_transitions": 0.0462992125984252,
+                "fraction_of_nonoverlap_transitions": 0.046313799621928164
+              },
+              "15000": {
+                "count": 365,
+                "fraction_of_all_transitions": 0.11496062992125984,
+                "fraction_of_nonoverlap_transitions": 0.11499684940138627
+              },
+              "2000": {
+                "count": 188,
+                "fraction_of_all_transitions": 0.05921259842519685,
+                "fraction_of_nonoverlap_transitions": 0.05923125393824827
+              },
+              "250": {
+                "count": 17,
+                "fraction_of_all_transitions": 0.005354330708661417,
+                "fraction_of_nonoverlap_transitions": 0.005356017643352237
+              },
+              "500": {
+                "count": 29,
+                "fraction_of_all_transitions": 0.009133858267716535,
+                "fraction_of_nonoverlap_transitions": 0.009136735979836169
+              },
+              "5000": {
+                "count": 245,
+                "fraction_of_all_transitions": 0.07716535433070866,
+                "fraction_of_nonoverlap_transitions": 0.07718966603654695
+              },
+              "60000": {
+                "count": 1095,
+                "fraction_of_all_transitions": 0.34488188976377954,
+                "fraction_of_nonoverlap_transitions": 0.3449905482041588
+              }
+            }
+          },
+          "overlapping_transition_count": 1,
+          "overlapping_transition_fraction": 0.00031496062992125983,
+          "shared_prefix": {
+            "block_tokens": 16,
+            "fraction_with_shared_prefix_ci95_by_workflow": [
+              0.9722399489470326,
+              0.9905181171689807
+            ],
+            "median_blocks": 4836,
+            "median_tokens": 77376,
+            "next_prompt_token_coverage": 0.9115161027182213,
+            "prompt_token_coverage_ci95_by_workflow": [
+              0.8784690165593165,
+              0.9344678179278978
+            ],
+            "prompt_token_coverage_rows": 3175,
+            "zero_prefix_fraction": 0.01763779527559055
+          },
+          "transitions": 3175,
+          "workflow_clusters": 483
+        }
+      },
+      "inferential_limits": {
+        "displaced_prefix_return_before_target_resume_estimated": false,
+        "finite_capacity_eviction_replayed": false,
+        "observed_cache_hits_available": false,
+        "population_prevalence": null,
+        "reason": "This audit measures recorded adjacent-request gaps and exact shared block-prefix identity. It does not replay a finite cache capacity or observe eviction events."
+      },
+      "privacy": {
+        "block_ids_emitted": false,
+        "raw_prompts_emitted": false,
+        "session_or_user_ids_emitted": false
+      },
+      "schema_version": "routeinfra.freeinference-prefix-timeline.v1",
+      "scope": {
+        "adjacent_same_session_transitions": 67324,
+        "nested_sessions": 146,
+        "requests": 68302,
+        "root_workflow_clusters": 832,
+        "sessions": 978
+      },
+      "source": {
+        "block_tokens": 16,
+        "dataset": "harvardMadsys/freeinference_agentic_trace",
+        "dataset_revision": "8e19f778bea4574b727df4f3b6f3faf598fa3dd4",
+        "license": "CC-BY-4.0",
+        "manifest_sha256": "e36baf89867d12ee823fd354573c3652ef9a0d6c1646e15707b12a1f00d3fc57",
+        "requests_sha256": "502b4635f3d9b87b42523c181c0dcef4e91f918b8c104cc628e79bd42affaa20",
+        "sessions_sha256": "e9cd6df3a3be20b43eaafb182cec592b283c70046a1d296801f4883f395ed743",
+        "tokenizer": "o200k_base",
+        "week": "2026-07-05_2026-07-11"
+      }
+    }
+  ]
+}

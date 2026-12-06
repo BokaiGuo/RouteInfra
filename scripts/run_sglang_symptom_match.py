@@ -93,6 +93,7 @@ def attach(out, rows):
     if not rows.keys() <= queue.keys():
         raise ValueError(f"missing request-level queue data: {rows.keys() - queue.keys()}")
     return {key: row | {"queue_ms": queue[key], "h2d_bytes": copies[key]["bytes"],
+                        "h2d_copy_ms_sum": copies[key]["sum_copy_ms"],
                         "kernels": coverage[key]} for key, row in rows.items()}
 
 

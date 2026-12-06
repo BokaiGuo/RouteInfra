@@ -76,7 +76,8 @@ class SameParentForkHarness:
                  confirmation: Mapping[str, ActionEvidence], wall_budget_s: float,
                  decision_cap_s: float, utility_per_decision_second: float,
                  semantics: tuple[str, ...] = (),
-                 probe_memory: Mapping[str, MemoryBound] | None = None):
+                 probe_memory: Mapping[str, MemoryBound] | None = None,
+                 dag_features: Mapping[str, float] | None = None):
         if (not family or not probe_0 or any(not math.isfinite(x) for x in (*context, *probe_0.values()))
                 or any(not math.isfinite(x) or x <= 0 for x in (wall_budget_s, decision_cap_s))
                 or not math.isfinite(utility_per_decision_second) or utility_per_decision_second < 0):
@@ -86,6 +87,11 @@ class SameParentForkHarness:
             raise ValueError("invalid probe menu or incomplete action evidence")
         self.factory, self.parent = factory, parent
         self.family, self.context, self.baseline, self.semantics = family, context, dict(probe_0), semantics
+        self.dag_features = dict(dag_features or {})
+        if self.dag_features.keys() & self.baseline.keys() or any(
+            not math.isfinite(v) for v in self.dag_features.values()
+        ):
+            raise ValueError("invalid or overlapping DAG feature")
         bounds = {} if probe_memory is None else dict(probe_memory)
         if not bounds.keys() <= {p.key for p in probes}:
             raise ValueError("memory bounds outside probe menu")
@@ -108,7 +114,8 @@ class SameParentForkHarness:
         timeout = min(self.decision_cap_s, remaining)
         if timeout <= 0:
             return Decision("action", KEEP, 0), 0.0, "budget_exhausted"
-        view = View(self.family, self.context, dict(self.baseline),
+        baseline = self.baseline | (self.dag_features if show_semantics else {})
+        view = View(self.family, self.context, baseline,
                     {k: None if v is None else dict(v) for k, v in observed.items()},
                     self.allowed, {k: ProbeOption(p.price, p.wall_cap_s) for k, p in available.items()},
                     remaining if view_budget is None else view_budget,
@@ -136,6 +143,14 @@ class SameParentForkHarness:
         return {"family": self.family, "parent": asdict(self.parent), "probe_0": dict(self.baseline),
                 "wall_budget_s": self.wall_budget_s, "memory_masked_actions": self.masked_actions[:],
                 "memory_masked_probes": self.masked_probes[:]}
+
+    async def prior(self, policy: Policy, *, show_semantics: bool = True):
+        """One unassisted proposal; run independently of both feedback arms."""
+        choice, elapsed, error = await self._choose(
+            policy, {}, {}, time.monotonic() + self.wall_budget_s,
+            show_semantics=show_semantics, view_budget=self.wall_budget_s,
+        )
+        return self._audit_context() | self._score(choice.key, [elapsed], []) | {"error": error}
 
     async def track1(self, policy: Policy, *, informed_first: bool, show_semantics: bool = True):
         """One shared Probe_1, one decision per arm; caller supplies stateless policy."""

@@ -25,7 +25,7 @@ def dump(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n")
 
 
-def generate(port, token, length, count=1, priority=None, started=None, *, rid=None):
+def generate(port, token, length, count=1, priority=None, started=None, *, rid=None, retain_ids=False):
     body = {"input_ids": [token] * length, "stream": True,
             "sampling_params": {"temperature": 0, "max_new_tokens": count, "ignore_eos": True}}
     if priority is not None:
@@ -75,6 +75,7 @@ def generate(port, token, length, count=1, priority=None, started=None, *, rid=N
         "max_stream_gap_ms": max(gaps, default=0.0), "tokens": count,
         "cached_tokens": meta["cached_tokens"],
         "output_digest": hashlib.sha256(json.dumps(ids[-count:]).encode()).hexdigest(),
+        **({"output_ids": ids[-count:]} if retain_ids else {}),
     }
 
 
@@ -178,11 +179,11 @@ def summarize_kv(directory):
 
 
 def run(args, out, slots=None, block=0, *, priority_collect=None, extra_args=(), dtype="float16",
-        kv_collect=None, profile_priority=False):
+        kv_collect=None, profile_priority=False, profile_kv=True, launch=LAUNCH):
     out.mkdir()
     is_kv = slots is not None
     command = [
-        sys.executable, "-c", LAUNCH, "--model-path", str(args.model), "--host", "127.0.0.1",
+        sys.executable, "-c", launch, "--model-path", str(args.model), "--host", "127.0.0.1",
         "--port", str(args.port), "--disable-cuda-graph", "--context-length", "4096",
         "--max-total-tokens", str(slots or 4096), "--chunked-prefill-size", "2048",
         "--dtype", dtype, "--mem-fraction-static", ".75", "--random-seed", "20261206",
@@ -195,7 +196,7 @@ def run(args, out, slots=None, block=0, *, priority_collect=None, extra_args=(),
         command += ["--max-running-requests", "2", "--schedule-policy", "fcfs", "--disable-radix-cache",
                     "--enable-priority-scheduling", "--priority-scheduling-preemption-threshold", "100000"]
     command.extend(extra_args)
-    if is_kv or profile_priority:
+    if (is_kv and profile_kv) or profile_priority:
         command = ["nsys", "profile", "--trace=cuda", "--sample=none", "--cpuctxsw=none",
                    f"--duration={getattr(args, 'profile_seconds', 27)}", "--kill=sigterm",
                    "--export=sqlite", "-o", str(out / "cuda"), *command]
@@ -217,6 +218,8 @@ def run(args, out, slots=None, block=0, *, priority_collect=None, extra_args=(),
             generate(args.port, 16000, 128, 8)
             if is_kv:
                 rows = kv_collect(args.port, out) if kv_collect else kv_pilot(args.port, out, block)
+                if not profile_kv:
+                    return rows, None
                 process.wait(timeout=getattr(args, "profile_seconds", 27) + 15)
                 copies = audit_nsys(out / "cuda.sqlite", out / "requests.json")
                 dump(out / "copies.json", copies)

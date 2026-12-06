@@ -1070,6 +1070,8 @@ class _Profiler:
 
     def _collect_ncu(self, program: CandidateProgram) -> dict[str, object]:
         """Collect optional Nsight Compute CSV evidence without changing timing."""
+        from .counter_feedback import counter_feedback
+
         if not self.harness.ncu_metrics:
             return {"hardware_counters_status": "not_requested"}
         if not self.harness.ncu_executable:
@@ -1138,6 +1140,9 @@ class _Profiler:
                 hardware_counters_status="collected",
                 hardware_counters_baseline_csv=outputs["baseline"],
                 hardware_counters_candidate_csv=outputs["candidate"],
+                hardware_counters_comparison=json.dumps(counter_feedback(
+                    outputs["baseline"], outputs["candidate"], self.harness.ncu_metrics,
+                ), sort_keys=True),
             )
         return metrics
 

@@ -1,0 +1,141 @@
+{
+  "audit": {
+    "cross_policy_output_parity": true,
+    "internal_radix_eviction_count_observed": false,
+    "interpretation": "A zero cached-token probe is evidence that this synthetic prefix was not resident on lookup; it is not an internal eviction counter.",
+    "lru_lfu_post_pressure_outcome_differs": false,
+    "post_pressure_zero_cached_tokens": {
+      "lfu": {
+        "A_probe": true,
+        "B_probe": true
+      },
+      "lru": {
+        "A_probe": true,
+        "B_probe": true
+      }
+    },
+    "warm_hit_witness_passed": true
+  },
+  "device": {
+    "compute_capability": [
+      12,
+      0
+    ],
+    "name": "NVIDIA GeForce RTX 5060 Ti",
+    "total_memory_bytes": 16610820096
+  },
+  "engine": {
+    "name": "sglang",
+    "version": "0.5.3.post1"
+  },
+  "experiment": "synthetic-small-context-cache-pressure",
+  "inferential_limits": {
+    "freeinference_trace_replayed": false,
+    "h2d_transfer_measured": false,
+    "internal_radix_eviction_count_observed": false,
+    "latency_or_profit_claimed": false,
+    "public_trace_capacity_prediction_validated": false
+  },
+  "model": {
+    "config_sha256": "3dc581384d61b3366fc34a95d12c20e595014ea62352469c17c3e3a77f32882a",
+    "identity": "local-checkpoint"
+  },
+  "observations": {
+    "lfu": {
+      "A_first": {
+        "cached_tokens": 0,
+        "completion_tokens": 1,
+        "output_sha256": "ca57ab766f8f5bd4896330292d790af71d8dc453f18edf2dd7f3249bb652817a",
+        "prompt_tokens": 224
+      },
+      "A_probe": {
+        "cached_tokens": 0,
+        "completion_tokens": 1,
+        "output_sha256": "ca57ab766f8f5bd4896330292d790af71d8dc453f18edf2dd7f3249bb652817a",
+        "prompt_tokens": 224
+      },
+      "A_touch": {
+        "cached_tokens": 208,
+        "completion_tokens": 1,
+        "output_sha256": "ca57ab766f8f5bd4896330292d790af71d8dc453f18edf2dd7f3249bb652817a",
+        "prompt_tokens": 224
+      },
+      "B": {
+        "cached_tokens": 0,
+        "completion_tokens": 1,
+        "output_sha256": "ebee148d0409d1c9a7f9b1c26955f1d4bb5885a1913679b610763ca903af9378",
+        "prompt_tokens": 224
+      },
+      "B_probe": {
+        "cached_tokens": 0,
+        "completion_tokens": 1,
+        "output_sha256": "ebee148d0409d1c9a7f9b1c26955f1d4bb5885a1913679b610763ca903af9378",
+        "prompt_tokens": 224
+      },
+      "C": {
+        "cached_tokens": 0,
+        "completion_tokens": 1,
+        "output_sha256": "bf45c8f2c89176fa445ccda11f81de4328aec3f5e9a1104c5b7a4f3af1d2cb71",
+        "prompt_tokens": 224
+      }
+    },
+    "lru": {
+      "A_first": {
+        "cached_tokens": 0,
+        "completion_tokens": 1,
+        "output_sha256": "ca57ab766f8f5bd4896330292d790af71d8dc453f18edf2dd7f3249bb652817a",
+        "prompt_tokens": 224
+      },
+      "A_probe": {
+        "cached_tokens": 0,
+        "completion_tokens": 1,
+        "output_sha256": "ca57ab766f8f5bd4896330292d790af71d8dc453f18edf2dd7f3249bb652817a",
+        "prompt_tokens": 224
+      },
+      "A_touch": {
+        "cached_tokens": 208,
+        "completion_tokens": 1,
+        "output_sha256": "ca57ab766f8f5bd4896330292d790af71d8dc453f18edf2dd7f3249bb652817a",
+        "prompt_tokens": 224
+      },
+      "B": {
+        "cached_tokens": 0,
+        "completion_tokens": 1,
+        "output_sha256": "ebee148d0409d1c9a7f9b1c26955f1d4bb5885a1913679b610763ca903af9378",
+        "prompt_tokens": 224
+      },
+      "B_probe": {
+        "cached_tokens": 0,
+        "completion_tokens": 1,
+        "output_sha256": "ebee148d0409d1c9a7f9b1c26955f1d4bb5885a1913679b610763ca903af9378",
+        "prompt_tokens": 224
+      },
+      "C": {
+        "cached_tokens": 0,
+        "completion_tokens": 1,
+        "output_sha256": "bf45c8f2c89176fa445ccda11f81de4328aec3f5e9a1104c5b7a4f3af1d2cb71",
+        "prompt_tokens": 224
+      }
+    }
+  },
+  "protocol": {
+    "isolated_process_per_policy": true,
+    "max_total_tokens": 512,
+    "policy_runs": [
+      "lru",
+      "lfu"
+    ],
+    "prompt_tokens": 224,
+    "raw_prompt_emitted": false,
+    "request_order": [
+      "A_first",
+      "A_touch",
+      "B",
+      "C",
+      "A_probe",
+      "B_probe"
+    ],
+    "synthetic_token_ids_emitted": false
+  },
+  "schema_version": "routeinfra.sglang-cache-policy-witness.v1"
+}
